@@ -15,7 +15,7 @@
 - 見た目を変えたら `docs/images/` を撮り直す（手順は DEVELOPMENT.md の「ツールの使い方」）。`docs/og.png` を作るスクリプトは無いので、作り直しが要りそうなら報告に書く。
 
 ## 作業の前に
-- 画面・README の色・字体・文言・配置は kotaooka/kotaooka.github.io の `DESIGN.md` に従う。
+- 画面・README の色・字体・文言・配置は kotaooka/qc-workbench の `DESIGN.md` に従う。
 
 ## push する前に（CI と同じ確認。すべて通るまで push しない）
 ```
