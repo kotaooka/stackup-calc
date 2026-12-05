@@ -1,20 +1,18 @@
-// ===== 画面 =====
 const KEY = 'stackup-calc-v2', KEY_OLD = 'stackup-calc-v1', KEY_CASES = 'stackup-calc-cases';
 const $ = id => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
 const fmt = v => (Math.abs(v) < 5e-10 ? 0 : v).toFixed(3);
-const fmtT = v => String(+(+v).toFixed(4));     // 公差・係数の表示（末尾の0は付けない）
-const sgn = v => (v >= 0 ? '+' : '−') + fmtT(Math.abs(v));   // 許容差の表示（符号付き）
+const fmtT = v => String(+(+v).toFixed(4));
+const sgn = v => (v >= 0 ? '+' : '−') + fmtT(Math.abs(v));
 const fmtCpk = v => v === null || v === undefined ? '—' : isFinite(v) ? v.toFixed(2) : (v > 0 ? '∞' : '−∞');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isNum = v => typeof v === 'number' && isFinite(v);
 const clone = o => JSON.parse(JSON.stringify(o));
-let drag = null;     // 図の上でのドラッグ操作
-let pal = null;      // パレットからのドラッグ操作
-let sel = null;      // 選択中の寄与項目（状態の配列の番号）
-const FIG = {};      // 直前に描いた図の座標系（ドラッグ位置を値に戻すのに使う）
+let drag = null;
+let pal = null;
+let sel = null;
+const FIG = {};
 
-// ---- 例題・初期値 ----
 const SAMPLE1 = {
   items: [
     {type:'dim',  name:'ハウジング内幅', nom:50,  up:0.10, lo:-0.10, coef:1,  dist:'normal'},
@@ -54,7 +52,6 @@ const DISTS = {
 const DIST_NAME = Object.fromEntries(Object.values(DISTS).flat());
 const MC_N = [0, 10000, 100000, 1000000];
 
-// ---- 状態の検証（保存データ・共有URL・JSON は必ずここを通す） ----
 const N = v => isNum(v) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null);
 const S = (v, max = 60) => typeof v === 'string' ? v.slice(0, max) : '';
 function sanItem(o){
@@ -78,7 +75,6 @@ const sanSpec = (a, n) => Array.from({length: n}, (_, i) => { const s = (Array.i
 function freshState(){
   return {mode:'1d', n:100000, d1: clone(SAMPLE1), d2: clone(SAMPLE2), alloc: {type:'cpk', cpk:1.33}};
 }
-// 旧版（1次元・向き±1）の形式を変換する
 const fromV1 = d => ({mode:'1d', d1: {items: (d.rows || []).map(r => ({type:'dim', name:r.name, nom:r.nom, up:r.up, lo:r.lo, coef:r.dir, dist:'normal'})), spec:[{min:d.smin, max:d.smax}]}});
 function sanitize(d){
   const f = freshState();
@@ -114,7 +110,6 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch
 const L0 = load();
 let state = L0.state;
 
-// ケースの一覧（入力の履歴とは別に保存する）
 function sanCase(c){
   if (!c || typeof c !== 'object') return null;
   const mode = c.mode === '2d' ? '2d' : '1d';
@@ -125,7 +120,6 @@ function loadCases(){ try { const a = JSON.parse(localStorage.getItem(KEY_CASES)
 function saveCases(){ try { localStorage.setItem(KEY_CASES, JSON.stringify(cases)); } catch(e) {} }
 let cases = loadCases();
 
-// ---- 元に戻す・やり直す ----
 const snap = () => JSON.stringify({mode: state.mode, n: state.n, d1: state.d1, d2: state.d2, alloc: state.alloc});
 let hist = [], hpos = -1, commitTimer = null;
 function updUndo(){ $('undo').disabled = hpos <= 0 && !commitTimer; $('redo').disabled = hpos >= hist.length - 1; }
@@ -139,7 +133,6 @@ function commit(){
   }
   updUndo();
 }
-// 文字の入力は、手が止まってからまとめて1回分の履歴にする
 function commitLater(){ clearTimeout(commitTimer); commitTimer = setTimeout(commit, 600); updUndo(); }
 function restore(j){ state = sanitize(JSON.parse(j)).state; sel = null; save(); renderInputs(); calc(); }
 function undo(){ if (commitTimer) commit(); if (hpos > 0) { hpos--; restore(hist[hpos]); } updUndo(); }
@@ -148,7 +141,6 @@ $('undo').onclick = undo; $('redo').onclick = redo;
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey)) return;
   const t = e.target;
-  // 入力欄の中ではブラウザ標準の取り消しを使う（その結果も入力として取り込まれる）
   if (t && ((t.tagName === 'INPUT' && t.type !== 'checkbox') || t.tagName === 'TEXTAREA')) return;
   const k = e.key.toLowerCase();
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
@@ -157,8 +149,6 @@ document.addEventListener('keydown', e => {
 function notice(msg){ $('noticeText').textContent = msg; $('notice').classList.add('on'); }
 $('noticeClose').onclick = () => $('notice').classList.remove('on');
 
-// ---- 入力欄 ----
-// cls に nl を付けた欄は、PC幅で2行目の値の列（5列目）から始める
 const numF = (k, label, v, extra = '', cls = '') =>
   `<label class="fld ${cls}"><span>${label}</span><input type="number" step="any" data-k="${k}" value="${v ?? ''}" ${extra}></label>`;
 const distSel = (kind, v) =>
@@ -234,7 +224,6 @@ function syncSettings(){
   $('tab1d').setAttribute('aria-selected', state.mode === '1d');
   $('tab2d').setAttribute('aria-selected', state.mode === '2d');
 }
-// 入力欄の値を状態に合わせる（作り直さずに値だけ入れ替える。ドラッグ中に使う）
 function syncInputs(){
   const fill = (box, arr) => box.querySelectorAll('.it').forEach(el => {
     const o = arr[+el.dataset.i]; if (!o) return;
@@ -251,7 +240,6 @@ function syncInputs(){
   });
 }
 
-// ---- 入力の取り込み ----
 function onInput(e, arr){
   const el = e.target, row = el.closest('.it'); if (!row || !el.dataset.k) return;
   const o = arr[+row.dataset.i], k = el.dataset.k;
@@ -260,7 +248,7 @@ function onInput(e, arr){
   else if (el.type === 'number') o[k] = el.value === '' ? null : Number(el.value);
   else if (k === 'rel') o[k] = el.value === '1';
   else o[k] = el.value;
-  if (k === 'type') {        // 種類を変えたら、その種類で使う欄に初期値を入れる
+  if (k === 'type') {
     for (const [kk, vv] of Object.entries(DEF[o.type])) if (o[kk] === undefined || o[kk] === null || kk === 'dist') o[kk] = vv;
   }
   if (k === 'dist' && o.dist === 'cpk') { if (!isNum(o.cpk)) o.cpk = 1.33; if (!isNum(o.shift)) o.shift = 0; }
@@ -296,10 +284,8 @@ $('specBox').addEventListener('input', e => {
 $('mcn').onchange = () => { state.n = Number($('mcn').value); save(); commit(); calc(); };
 $('tab1d').onclick = () => { state.mode = '1d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
 $('tab2d').onclick = () => { state.mode = '2d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
-// 表示テーマ（自動 / ライト / ダーク）。図は CSS 変数で描いているので描き直しは不要
 {
   const THEMES = ['auto', 'light', 'dark'], LABEL = {auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク'};
-  // 表示テーマは QC Workbench の全ツールで共通のキーに保存する（旧キーの値は最初の1回だけ引き継ぐ）
   const THEME_KEY = 'qc-workbench-theme', OLD_THEME_KEY = 'stackup-calc-theme';
   const readTheme = () => {
     try {
@@ -315,17 +301,15 @@ $('tab2d').onclick = () => { state.mode = '2d'; save(); commit(); syncSettings()
   };
   $('themeBtn').onclick = () => {
     theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* 保存できなくても切り替えは効く */ }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
     applyTheme(theme);
   };
-  // 別のタブや別のツールで切り替えたら、このページにも反映する
   window.addEventListener('storage', e => { if (e.key === THEME_KEY || e.key === null) { theme = readTheme(); applyTheme(theme); } });
   applyTheme(theme);
 }
 $('atype').onchange = () => { state.alloc.type = $('atype').value; save(); commit(); syncSettings(); renderAlloc(); };
 $('acpk').addEventListener('input', () => { const v = Number($('acpk').value); if (v > 0) { state.alloc.cpk = v; save(); commitLater(); renderAlloc(); } });
 
-// 寄与項目を追加する（kind：dim/prof/pos/float、パレットの pos=＋寸法・neg=−寸法・posit=位置度）
 function addItem(kind, target){
   const t = {pos:'dim', neg:'dim', posit:'pos'}[kind] || kind;
   const it = {type: t, name: '', coef: kind === 'neg' ? -1 : 1, ...clone(DEF[t])};
@@ -335,7 +319,6 @@ function addItem(kind, target){
   else { state.d1.items.push(it); at = state.d1.items.length - 1; }
   commit(); save(); renderInputs(); calc(); setSel(at, true);
 }
-// 寸法を段（p：＋側、n：−側）の指定位置に入れる。before は「この項目の前」（状態の配列の番号）
 function insertDim(it, row, before){
   const arr = state.d1.items, toPos = row === 'p';
   let at;
@@ -358,7 +341,6 @@ function setSel(i, scroll){
   redrawBlocks();
 }
 
-// ---- 入力のチェック（不備のある行は計算から外す） ----
 function checkItem(it){
   const bad = ['coef', ...NUMKEYS[it.type]].filter(k => !(it.type === 'pos' && !it.mmc && (k === 'sup' || k === 'slo')) && !isNum(it[k]));
   if (it.dist === 'cpk') { if (!(it.cpk > 0)) bad.push('cpk'); if (it.shift !== undefined && it.shift !== null && !isNum(it.shift)) bad.push('shift'); }
@@ -389,7 +371,6 @@ function markRows(box, arr, check){
     el.querySelector('.err1').textContent = c ? c.msg : '';
   });
 }
-// 計算に渡す形にまとめる（画面に依存しない。ケースの計算にも使う）
 function prepare(mode, data){
   if (mode === '1d') {
     const ok = [], errs = [];
@@ -409,7 +390,6 @@ function compute(p, n){
   return analyze2D(p.vecs, {...p.opt, n, seed: 1});
 }
 
-// ---- モンテカルロは別スレッド（Web Worker）で計算する ----
 const WORKER_MAIN = `
 self.onmessage = e => {
   const m = e.data;
@@ -425,7 +405,6 @@ function initWorker(){
     const src = $('engine-src').textContent + '\n' + WORKER_MAIN;
     worker = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
     worker.onmessage = e => { const j = jobs[e.data.id]; delete jobs[e.data.id]; if (j) j.cb(e.data); };
-    // 別スレッドが使えない環境では、同じ計算を画面側で行う
     worker.onerror = e => { if (e.preventDefault) e.preventDefault(); worker = null; const js = jobs; jobs = {}; Object.values(js).forEach(runSync); };
   } catch(e) { worker = null; }
 }
@@ -435,7 +414,6 @@ function runJob(msg, cb){
   if (worker) { const id = ++jobId; jobs[id] = j; worker.postMessage({...msg, id}); } else runSync(j);
 }
 
-// ---- 計算と描画 ----
 let last = null, mainId = 0, mcTimer = null;
 function calc(){
   try {
@@ -455,7 +433,6 @@ function calc(){
     $('rowErr').textContent = '計算できなかった：' + err.message;
   }
 }
-// 入力が止まってから（ドラッグ中は回数を減らして）モンテカルロを回す
 function scheduleMC(){
   clearTimeout(mcTimer);
   if (!(state.n > 0) || !last) return;
@@ -520,7 +497,6 @@ function renderResults(){
   outs.forEach((o, i) => {
     if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + '　' : ''}${VERDICT[o.verdict]}${pend ? '<span class="pending">（モンテカルロの結果で変わることがある）</span>' : ''}</div>`;
   });
-  // 公差外れの部品（ワーストケースの前提が崩れる）
   const src = last.p.mode === '1d' ? last.p.items : last.p.vecs;
   const ws = (outs[0].warns || []).map((w, k) => w ? `${esc(src[k].name)}：${w === 'meas' ? '実測の平均±3σが公差域からはみ出す' : 'Cpkが1未満'}` : null).filter(Boolean);
   if (ws.length) h += `<div class="warnbox">公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。<br>${ws.join('<br>')}</div>`;
@@ -529,7 +505,6 @@ function renderResults(){
   $('resBox').innerHTML = h;
 }
 
-// ---- 寄与率 ----
 function contribRow(label, sub, b1, b2, pct, drg){
   const w = v => `${Math.max(0, Math.min(1, v)) * 100}%`;
   return `<div class="item"${drg || ''}><span>${esc(label)}<span class="tol">${sub}</span></span>
@@ -565,8 +540,6 @@ function renderContrib(){
   }
 }
 
-// ===== 図 =====
-// 目盛りの刻みを 1・2・5 の倍数に丸める
 function niceStep(x){
   if (!(x > 0)) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(x)));
@@ -577,7 +550,6 @@ function decOf(step){ return Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); 
 const arrowDefs = cs => `<defs>${cs.map(c =>
   `<marker id="ah-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
      <path d="M0,0L10,5L0,10z" style="fill:var(--${c})"/></marker>`).join('')}</defs>`;
-// 文字幅の概算（全角1文字≒12px）と、幅に収まるよう切り詰めた文字列
 const textW = (s, fs = 12) => [...String(s)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
 function fitText(s, w, fs = 12){
   s = String(s);
@@ -592,7 +564,6 @@ const tolText = it => {
   if (it.type === 'pos') return `φ${fmtT(it.t)}${it.mmc ? 'Ⓜ' : ''}`;
   return '遊び';
 };
-// 値の軸の目盛り
 function axisTicks(lo, hi, X, y, n){
   const step = niceStep((hi - lo) / n), d = decOf(step);
   let g = `<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" style="stroke:var(--sub)"/>`;
@@ -602,7 +573,6 @@ function axisTicks(lo, hi, X, y, n){
   }
   return g;
 }
-// 規格線（点線・ラベル・つかむ範囲）。key は図の名前（FIG のキー）
 function specLines(smin, smax, X, yTop, yBot, labelY, key, o){
   let g = '', hit = '';
   const hasMin = isNum(smin), hasMax = isNum(smax);
@@ -611,7 +581,6 @@ function specLines(smin, smax, X, yTop, yBot, labelY, key, o){
     g += `<line x1="${X(v)}" y1="${yTop}" x2="${X(v)}" y2="${yBot}" style="stroke:var(--ok)" stroke-dasharray="5 3" stroke-width="1.4"/>`;
     g += `<text x="${X(v)}" y="${labelY}" text-anchor="middle" font-size="11" style="fill:var(--ok)">${t} ${fmt(v)}</text>`;
     g += `<circle class="h-ring" cx="${X(v)}" cy="${yBot}" r="5" style="stroke:var(--ok)"/>`;
-    // 下限と上限が近いときは、つかむ範囲が重ならないよう外側に寄せる
     const half = hasMin && hasMax ? Math.min(12, Math.abs(X(smax) - X(smin)) / 2) : 12;
     const hx = side === 'min' ? X(v) - 12 : X(v) - half;
     hit += `<rect x="${hx}" y="${yTop - 18}" width="${12 + half}" height="${yBot - yTop + 30}" fill="transparent" data-drag="spec" data-fig="${key}" data-o="${o}" data-s="${side}"/>`;
@@ -619,7 +588,6 @@ function specLines(smin, smax, X, yTop, yBot, labelY, key, o){
   return {g, hit};
 }
 
-// 出力の分布図：モンテカルロのヒストグラム、統計（正規）の曲線、各方式の範囲、規格線
 function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
   const o = +key.slice(-1);
   const narrow = W < 440, L = narrow ? 52 : 100, R = 16, curveTop = 30, curveH = 96;
@@ -638,7 +606,6 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
     const a = isNum(smin) ? X(smin) : L, b = isNum(smax) ? X(smax) : W - R;
     g += `<rect x="${Math.max(L, a)}" y="${curveTop - 6}" width="${Math.max(0, Math.min(W - R, b) - Math.max(L, a))}" height="${y3 + 10 - curveTop + 6}" style="fill:var(--ok)" opacity="0.08"/>`;
   }
-  // ヒストグラムと正規曲線（同じ密度の目盛りで描く）
   const NB = narrow ? 36 : 56, bw = (hi - lo) / NB;
   let hist = null, hmax = 0;
   if (r.mc) {
@@ -672,7 +639,6 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
   if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : 'モンテカルロ', 'pur');
   g += bar(y2, r.stMin, r.stMax, narrow ? '統計' : '統計 ±3σ', 'acc');
   g += bar(y3, r.wcMin, r.wcMax, narrow ? 'WC' : 'ワーストケース', 'warn');
-  // 縦線：実線＝分布の平均、点線＝公差域の中心（実測分布や Cpk の平均ずれがあると食い違う）
   g += `<line x1="${X(r.mean)}" y1="${curveTop}" x2="${X(r.mean)}" y2="${y3 + 10}" style="stroke:var(--fg)" stroke-width="1"/>`;
   if (Math.abs(r.mean - r.center) > (hi - lo) * 1e-3) {
     g += `<line x1="${X(r.center)}" y1="${curveTop}" x2="${X(r.center)}" y2="${y3 + 10}" style="stroke:var(--sub)" stroke-dasharray="2 3"/>`;
@@ -683,10 +649,6 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
   return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="出力の分布と規格">${g}${sl.hit}</svg>`;
 }
 
-// ---- 積み上げブロック図（1次元） ----
-// 上段：すき間を広げる寸法（係数＞0）、下段：狭める寸法（係数＜0）を左から並べる。
-// 2つの段の右端の差がすき間。幾何公差・組付けの遊びは基準値 0 のため、下の「内訳」にだけ現れる。
-// ブロックの幅は基準寸法の比を基本に、小さい寸法も読めるよう最小幅を足している（厳密な縮尺ではない）。
 function drawBlocks(items, r, W){
   const narrow = W < 560, L = 12, R = 12;
   const dims = items.filter(it => it.type === 'dim');
@@ -712,12 +674,10 @@ function drawBlocks(items, r, W){
   FIG.blocks = {list, p: scP, n: scN, midY: (yP + bh + yN) / 2, L, yP, yN, bh, endP, endN};
   const gx0 = Math.min(endP, endN), gx1 = Math.max(endP, endN);
   let g = '', hits = '', handles = '';
-  // 段の見出しと、空の段の置き場所
   g += `<text x="${L}" y="${yTitle}" font-size="11.5" style="fill:var(--acc)">すき間を広げる側（＋）</text>`;
   g += `<text x="${L}" y="${yN - 8}" font-size="11.5" style="fill:var(--warn)">すき間を狭める側（−）</text>`;
   if (!pos.length) g += `<rect x="${L}" y="${yP}" width="${spanP}" height="${bh}" rx="5" fill="none" style="stroke:var(--acc)" stroke-dasharray="5 4"/><text x="${L + spanP / 2}" y="${yP + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--sub)">＋側の寸法をここに置く</text>`;
   if (!neg.length) g += `<rect x="${L}" y="${yN}" width="${spanN}" height="${bh}" rx="5" fill="none" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${L + spanN / 2}" y="${yN + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--sub)">−側の寸法をここに置く</text>`;
-  // すき間の枠：短い方の段の右端から、長い方の段の右端まで（短い方の段の高さに描く）
   const gc = r.nom < 0 ? 'ng' : 'ok', gy = endN <= endP ? yN : yP;
   g += `<line x1="${gx1}" y1="${yP}" x2="${gx1}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
   g += `<line x1="${gx0}" y1="${yP}" x2="${gx0}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
@@ -725,15 +685,12 @@ function drawBlocks(items, r, W){
   const gcx = (gx0 + gx1) / 2;
   g += `<text x="${gcx}" y="${gy + 16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--${gc})">${r.nom < 0 ? '干渉' : 'すき間'}</text>`;
   g += `<text x="${gcx}" y="${gy + 31}" text-anchor="middle" font-size="11.5" style="fill:var(--${gc})">${fmt(r.nom)}</text>`;
-  // 基準線
   g += `<line x1="${L}" y1="${yP - 4}" x2="${L}" y2="${yN + bh + 4}" style="stroke:var(--sub)" stroke-width="1.2"/>`;
-  // ブロック
   const maxE = Math.max(...dims.map(it => Math.abs(it.coef) * (it.up - it.lo) / 2), 1e-12);
   list.forEach(b => {
     const it = b.it, c = b.row === 'p' ? 'acc' : 'warn', y = b.row === 'p' ? yP : yN;
     const isSel = sel === it.idx, moving = drag && drag.kind === 'bmove' && drag.moved && drag.i === it.idx;
     g += `<rect x="${b.x + 1}" y="${y}" width="${Math.max(1, b.w - 2)}" height="${bh}" rx="4" style="fill:var(--${c});stroke:var(--${isSel ? 'fg' : c})" fill-opacity="${moving ? 0.05 : 0.14}" stroke-width="${isSel ? 2.4 : 1.2}"${moving ? ' stroke-dasharray="4 3"' : ''}/>`;
-    // 右端の帯：幅は公差（|係数|×半幅）の相対的な大きさ
     const e = Math.abs(it.coef) * (it.up - it.lo) / 2, bw = 3 + 12 * e / maxE, xe = b.x + b.w;
     g += `<rect x="${xe - bw / 2}" y="${y}" width="${bw}" height="${bh}" style="fill:var(--${c})" opacity="0.45"/>`;
     const a = it.coef, coefT = Math.abs(a) === 1 ? '' : `${fmtT(Math.abs(a))}×`;
@@ -744,7 +701,6 @@ function drawBlocks(items, r, W){
     handles += `<circle class="h-ring" cx="${xe}" cy="${y + bh / 2}" r="5.5" style="stroke:var(--${c})" pointer-events="none"/>`;
     handles += `<circle cx="${xe}" cy="${y + bh / 2}" r="13" fill="transparent" data-drag="bnom" data-i="${it.idx}"/>`;
   });
-  // 並べ替え・パレットから置くときの挿入位置
   const tg = (drag && drag.kind === 'bmove' && drag.moved && drag.target) || (pal && pal.moved && pal.target);
   if (tg) { const y = tg.row === 'p' ? yP : yN; g += `<line x1="${tg.x}" y1="${y - 5}" x2="${tg.x}" y2="${y + bh + 5}" style="stroke:var(--fg)" stroke-width="3"/>`; }
   if (drag && drag.kind === 'bmove' && drag.moved && drag.pt) {
@@ -752,10 +708,8 @@ function drawBlocks(items, r, W){
     if (b) g += `<rect x="${drag.pt.x - b.w / 2}" y="${drag.pt.y - bh / 2}" width="${b.w}" height="${bh}" rx="4" style="fill:var(--card);stroke:var(--fg)" fill-opacity="0.85" stroke-dasharray="4 3" pointer-events="none"/><text x="${drag.pt.x - b.w / 2 + 6}" y="${drag.pt.y + 4}" font-size="12" style="fill:var(--fg)" pointer-events="none">${esc(fitText(b.it.name, b.w - 10))}</text>`;
   }
 
-  // ---- 下段：すき間の内訳（ワーストケースの積み上げ） ----
   const yG = yN + bh + 40;
   const labW = narrow ? 112 : 200, ax0 = L + labW, ax1 = W - R;
-  // すき間の枠から内訳への拡大線
   g += `<path d="M${gx0},${yN + bh}L${ax0},${yG}M${gx1},${yN + bh}L${ax1},${yG}" fill="none" style="stroke:var(--line)" stroke-dasharray="3 3"/>`;
   const sp = state.d1.spec[0], smin = sp.min, smax = sp.max;
   let lo = Math.min(r.wcMin, r.stMin), hi = Math.max(r.wcMax, r.stMax);
@@ -806,12 +760,10 @@ function drawBlocks(items, r, W){
   return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="積み上げブロック図">${g}${hits}${handles}${sl.hit}</svg>`;
 }
 
-// 2次元のベクトル図：基準値でベクトルをつなぎ、目標点と測定方向を示す
 function drawVec(vecs, d, W = 640, frz = null){
   const p = []; vecs.forEach(v => p.push(v.ln, v.an));
   const pts = loopPoints(vecs, p);
   const tx = d.tx || 0, ty = d.ty || 0;
-  // 拡大図の置き場所：広い図では右側、狭い図では下側に専用の場所をとる
   const wide = W >= 520, pad = 34;
   const iw = wide ? Math.round(W * 0.34) : W - 12, ih = wide ? Math.round(W * 0.36) : 150;
   const pw = wide ? W - iw - 18 : W, ph = Math.round(W * (wide ? 0.6 : 0.62));
@@ -825,7 +777,7 @@ function drawVec(vecs, d, W = 640, frz = null){
     mp = {s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2};
   }
   FIG.vec = {...mp, W, H, pw, ph, pts};
-  const X = x => pw / 2 + (x - mp.cx) * mp.s, Y = y => ph / 2 - (y - mp.cy) * mp.s;   // y は上向き
+  const X = x => pw / 2 + (x - mp.cx) * mp.s, Y = y => ph / 2 - (y - mp.cy) * mp.s;
   let g = arrowDefs(['acc', 'ok', 'warn']);
   g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--sub)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--sub)">原点</text>`;
   const f = (d.phi || 0) * Math.PI / 180, al = Math.min(W, H) * 0.16;
@@ -850,7 +802,6 @@ function drawVec(vecs, d, W = 640, frz = null){
   vecs.forEach((v, i) => { const b = pts[i + 1]; g += `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="15" fill="transparent" data-drag="tip" data-i="${v.idx}" data-k="${i}"/>`; });
   return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="ベクトル図">${g}</svg>`;
 }
-// 目標点付近の拡大図：全体図では見えない小さなすき間・段差を、終点と目標点の関係として示す
 function drawInset(pts, d, ox, oy, iw, ih, s0){
   const tx = d.tx || 0, ty = d.ty || 0, end = pts[pts.length - 1];
   const f = (d.phi || 0) * Math.PI / 180, ux = Math.cos(f), uy = Math.sin(f);
@@ -879,14 +830,12 @@ function drawInset(pts, d, ox, oy, iw, ih, s0){
   return g;
 }
 
-// ===== 図とグラフの直接操作 =====
 const snapTo = (v, step) => +(Math.round(v / step) * step).toFixed(decOf(step) + 1);
 function svgXY(el, e){
   const svg = el.querySelector('svg'); if (!svg) return {x: 0, y: 0};
   const rc = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   return {x: (e.clientX - rc.left) * vb.width / rc.width, y: (e.clientY - rc.top) * vb.height / rc.height};
 }
-// ブロック図の上の位置から、置く段と挿入位置を求める（exclude はドラッグ中のブロック）
 function blockTarget(pt, exclude){
   const F = FIG.blocks; if (!F) return null;
   const row = pt.y < F.midY ? 'p' : 'n';
@@ -915,7 +864,6 @@ function applyDrag(e){
     if (drag.s === 'max' && isNum(sp.min)) x = Math.max(x, snapTo(sp.min + step, step));
     sp[drag.s] = x;
   } else if (k === 'tol' || k === 'tol2') {
-    // 右へ動かすと公差幅が広がる（120px で約 e 倍）。中心は保つ
     const dx = e.clientX - drag.x0;
     let h = drag.h0 > 0 ? drag.h0 * Math.exp(dx / 120) : Math.max(0, dx) * 1e-3;
     h = Math.max(0, snapTo(h, niceStep(Math.max(h, 1e-4) / 50)));
@@ -923,7 +871,6 @@ function applyDrag(e){
     if (kt) o[kt] = +(2 * h).toFixed(4);
     else { o[ku] = +(drag.c0 + h).toFixed(4); o[kl] = +(drag.c0 - h).toFixed(4); }
   } else if (k === 'tip') {
-    // 終点の位置 → 長さと角度（「前から」なら前のベクトルの向きとの差）
     const m = FIG.vec, pt = svgXY(drag.el, e);
     const px = m.cx + (pt.x - m.pw / 2) / m.s, py = m.cy - (pt.y - m.ph / 2) / m.s;
     const a = drag.start, v = state.d2.vecs[drag.i];
@@ -965,7 +912,6 @@ function startDrag(e, el){
   el.setPointerCapture(e.pointerId);
   e.preventDefault();
 }
-// ブロックを別の位置・段へ移す（段が変わると係数の符号を反転）
 function applyMove(){
   const arr = state.d1.items, i = drag.i, it = arr[i], tg = drag.target;
   if (!it || !tg) return;
@@ -988,7 +934,6 @@ function bindDrag(id){
     if (!drag || drag.el !== el) return;
     const d = drag; drag = null;
     if (!cancel && d.moved && d.kind === 'bmove') { drag = d; applyMove(); drag = null; commit(); save(); renderInputs(); calc(); setSel(sel, true); return; }
-    // 動かさずに離したら「選択」：ブロックや内訳の行を押すと、その入力欄に移る
     if (!cancel && !d.moved && (d.kind === 'bmove' || d.kind === 'bnom' || (d.kind === 'tol' && id !== 'contrib'))) { setSel(d.i, true); calc(); return; }
     if (d.moved) commit();
     save(); syncInputs(); calc();
@@ -998,7 +943,6 @@ function bindDrag(id){
 }
 ['blockFig', 'vecFig', 'distFig0', 'distFig1', 'contrib'].forEach(bindDrag);
 
-// ---- パレットからブロック図へ部品を置く ----
 const ghost = $('ghost');
 $('palette').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-pal]'); if (!b) return;
@@ -1034,14 +978,12 @@ const palEnd = cancel => {
 $('palette').addEventListener('pointerup', () => palEnd(false));
 $('palette').addEventListener('pointercancel', () => palEnd(true));
 
-// ===== 必要な公差の逆算 =====
 let lastAlloc = null;
 const floor3 = x => Math.floor(x * 1000 + 1e-9) / 1000;
 function allocLabel(p, v){
   if (p.mode === '1d') return p.items[v.i].name;
   return `${p.vecs[v.i].name} ${v.part === 'l' ? '長さ' : '角度'}`;
 }
-// 調整の対象（変数）の現在の公差の表記と、k 倍したときの表記
 function allocTol(p, v, k = 1){
   if (p.mode === '1d') {
     const it = p.items[v.i];
@@ -1062,7 +1004,6 @@ function renderAlloc(){
   if (!a.hasSpec) { $('allocBox').innerHTML = '<p class="note">規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。</p>'; return; }
   const tName = target.type === 'wc' ? 'ワーストケースで規格内' : `出力のCpk ≥ ${fmtT(target.cpk)}`;
   let h = '';
-  // 現状
   const st = a.base.map((r, k) => {
     const sp = p.spec[k] || {};
     if (!isNum(sp.min) && !isNum(sp.max)) return null;
@@ -1070,7 +1011,6 @@ function renderAlloc(){
   }).filter(Boolean);
   h += `<p class="alloc-s">現状：${st.join('<br>')}</p>`;
   h += `<p class="alloc-s"><b>${a.met ? '現状で目標（' + tName + '）を満たしている。' : '現状では目標（' + tName + '）を満たしていない。'}</b></p>`;
-  // 案A：全項目を同じ倍率で
   const u = a.uniform;
   if (!a.vars.length) h += '<p class="alloc-s">調整できる項目がない（実測分布と組付けの遊びは対象外）。</p>';
   else if (u.k === null) h += '<p class="alloc-s"><b>案A</b>：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。</p>';
@@ -1082,7 +1022,6 @@ function renderAlloc(){
     h += `<p class="alloc-s"><b>案A　全項目を同じ倍率で変える</b>：${msg}${u.cap ? '' : ' <button class="sm" data-apply="u">この案を反映</button>'}</p>`;
     if (!u.cap) h += `<details class="note"><summary>変更後の公差</summary><p class="note">${a.vars.map(v => `${esc(allocLabel(p, v))}：${allocTol(p, v)} → ${allocTol(p, v, u.k)}`).join('<br>')}</p></details>`;
   }
-  // 案B：1項目だけ変える
   if (a.vars.length) {
     const rows = a.single.map((s, n) => ({s, n})).sort((x, y) => (y.s.k ?? -1) - (x.s.k ?? -1));
     h += `<p class="alloc-s"><b>案B　1項目だけ変える</b>（効きやすい順）</p><div class="scroll"><table class="tb"><thead><tr><th class="l">項目</th><th>現在</th><th>必要（上限）</th><th>倍率</th><th></th></tr></thead><tbody>`;
@@ -1095,7 +1034,6 @@ function renderAlloc(){
     }).join('');
     h += '</tbody></table></div>';
   }
-  // 平均の位置
   if (target.type === 'cpk') a.center.forEach((c, k) => {
     if (c === null) return;
     const sp = p.spec[k], half = (sp.max - sp.min) / 2;
@@ -1108,7 +1046,6 @@ function renderAlloc(){
   h += `<p class="note">逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。</p>`;
   $('allocBox').innerHTML = h;
 }
-// 逆算の結果を入力に反映する
 $('allocBox').addEventListener('click', e => {
   const b = e.target.closest('[data-apply]'); if (!b || !lastAlloc) return;
   const {a, p} = lastAlloc, key = b.dataset.apply;
@@ -1128,7 +1065,6 @@ $('allocBox').addEventListener('click', e => {
   notice('逆算の結果を公差に反映した。「元に戻す」で戻せる。');
 });
 
-// ===== ケースの比較 =====
 const caseCache = new Map();
 function caseResult(mode, data){
   const p = prepare(mode, data);
@@ -1188,7 +1124,6 @@ $('casesBox').addEventListener('click', e => {
   }
 });
 
-// ===== 共有URL =====
 const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const bin = atob(str), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
 async function encodeShare(){
@@ -1229,7 +1164,6 @@ $('shareCopy').onclick = async () => {
 $('shareClose').onclick = () => { $('sharePanel').hidden = true; };
 addEventListener('hashchange', loadFromHash);
 
-// ===== 印刷用レポート =====
 function nowText(){ const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function itemValueText(it){
   let s;
@@ -1276,7 +1210,6 @@ async function waitMC(){ for (let i = 0; i < 100 && last && last.pending; i++) a
 $('print').onclick = async () => { await waitMC(); buildReport(); window.print(); };
 addEventListener('beforeprint', buildReport);
 
-// ===== ファイルへの保存 =====
 $('exp').onclick = () => {
   const blob = new Blob([JSON.stringify({...JSON.parse(snap()), cases}, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
@@ -1300,12 +1233,10 @@ $('file').onchange = async e => {
   e.target.value = '';
 };
 
-// ===== 起動 =====
 initWorker();
 try {
   renderInputs(); calc();
 } catch(err) {
-  // 想定外の保存データで描画できない場合は、初期状態に戻して起動する
   state = freshState(); sel = null; save();
   renderInputs(); calc();
   notice('保存データを読み込めなかったため、初期状態に戻した。');
@@ -1314,6 +1245,4 @@ hist = [snap()]; hpos = 0; updUndo();
 if (L0.broken) notice('保存データが壊れていたため、初期状態に戻した。');
 else if (L0.dropped) notice(`保存データのうち読めない項目${L0.dropped}件を外した。`);
 loadFromHash();
-// 画面幅が変わったら図を描き直す
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (last) { renderFigs(); } }, 150); });
-// ===== 画面ここまで =====

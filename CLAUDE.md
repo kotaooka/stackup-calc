@@ -19,7 +19,7 @@
 - `src/` を変えたら `python tools/build.py` で `docs/index.html` を作り直す。
 - `docs/` の中を変えたら `docs/sw.js` の `VERSION` を上げる（上げないと PWA で古い版が残る）。
 - 新しいファイルを公開に加えたら `docs/sw.js` の `ASSETS` にも足す。
-- 見た目を変えたら `docs/images/` を撮り直す（手順は `tools/screenshots.py` の先頭）。`docs/og.png` を作るスクリプトは無いので、作り直しが要りそうなら報告に書く。
+- 見た目を変えたら `docs/images/` を撮り直す（手順は DEVELOPMENT.md の「ツールの使い方」）。`docs/og.png` を作るスクリプトは無いので、作り直しが要りそうなら報告に書く。
 
 ## 作業の前に
 - 画面・README の色・字体・文言・配置は kotaooka/kotaooka.github.io の `DESIGN.md` に従う。

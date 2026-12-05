@@ -1,16 +1,3 @@
-# README 用スクリーンショット（docs/images/*.png）を撮り直す
-#
-# Google Fonts が読めない環境で撮ると日本語フォントが当たらず、中国語字形などの代替フォントで写る。
-# これを防ぐため、Google Fonts への要求を fontsource のローカルファイルに差し替え、
-# 読み込みを確認してから撮影する（読めていなければ中断）。
-#
-# 準備（任意の作業フォルダで）:
-#   npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono
-#   上の2つの .tgz を展開（tar -xzf <ファイル> --one-top-level）
-#   pip install playwright && python -m playwright install chromium
-# 実行（先に python tools/build.py で docs/index.html を作っておく）:
-#   python tools/screenshots.py <フォント展開先フォルダ>
-#   （Chromium の場所を指定する場合は環境変数 CHROME_PATH）
 import os, pathlib, sys
 from playwright.sync_api import sync_playwright
 
@@ -31,7 +18,6 @@ for tag, (name, weights) in PKGS.items():
         CSS += (files.parent / f"{w}.css").read_text(encoding="utf-8").replace("./files/", f"https://fonts.gstatic.com/local/{tag}/")
 
 
-# Google Fonts の CSS を fontsource の CSS（unicode-range 分割済み）に差し替え、ローカルのファイルを返す
 def route_fonts(route):
     url = route.request.url
     if "fonts.googleapis.com" in url:
@@ -46,7 +32,6 @@ def route_fonts(route):
 
 
 def settle(p):
-    # モンテカルロ（別スレッド）の計算が終わるのを待つ
     p.wait_for_function("!document.querySelector('.pending')", timeout=60000)
     p.wait_for_timeout(400)
     p.evaluate("document.fonts.ready")
@@ -61,7 +46,6 @@ def shot(p, selector, name):
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None)
-    # 毎回新しい状態（保存された入力なし＝例題）で開く。ダーク・1440×900・1.5 倍
     c = b.new_context(service_workers="block", viewport={"width": 1440, "height": 900},
                       device_scale_factor=1.5, color_scheme="dark")
     p = c.new_page()
@@ -72,7 +56,6 @@ with sync_playwright() as pw:
         return [document.fonts.check("15px 'BIZ UDPGothic'", "寄与項目"),
                 document.fonts.check("500 15px 'IBM Plex Mono'", "0.05")]; }""")
     assert all(ok), f"フォント未読込: {ok}"
-    # 部分撮影に固定ヘッダーが写り込まないよう、全体を撮ったあとは固定を外す
     settle(p)
     p.screenshot(path=str(OUT / "overview.png"))
     p.add_style_tag(content="header.top{position:static!important}")
@@ -82,7 +65,6 @@ with sync_playwright() as pw:
     shot(p, "#sec-contrib", "contrib.png")
     shot(p, "#sec-alloc", "alloc.png")
 
-    # ケースの比較：例題を「対策前」で保存し、締結の遊び（穴 +0.05→+0.02、軸 −0.05→−0.02）を詰めて「対策後」を保存
     p.fill("#caseName", "対策前")
     p.click("#caseSave")
     for k, v in (("hup", "0.02"), ("flo", "-0.02")):
@@ -95,7 +77,6 @@ with sync_playwright() as pw:
     p.click("#caseSave")
     shot(p, "#sec-cases", "cases.png")
 
-    # 2次元ベクトルループ（例題）
     p.click("#tab2d")
     shot(p, "#sec-vfig", "vecfig.png")
     c.close()

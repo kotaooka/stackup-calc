@@ -1,7 +1,4 @@
-// ===== 計算エンジン（UIに依存しない。Node からも読み込んでテストする） =====
-// 単位：長さ mm、角度 °（度）
 
-// ---- 乱数（同じ入力なら同じ結果になるよう、種つきの乱数を使う） ----
 function makeRng(seed){
   let a = seed >>> 0;
   return function(){
@@ -11,26 +8,17 @@ function makeRng(seed){
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-// 標準正規乱数（Box-Muller）
 function gauss(r){
   let u = 0; while (u === 0) u = r();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
 }
 
-// 標準正規分布の累積分布関数（erf の近似 Abramowitz-Stegun 7.1.26、誤差 1.5e-7 以下）
 function normCdf(z){
   const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
   const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t * Math.exp(-z*z/2);
   return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
 
-// ---- 1つの量の分布 ----
-// c：公差域の中心、h：公差域の半幅、d：{dist, cpk, mean, sd}
-//   normal：±h を ±3σ とする正規分布
-//   uniform：±h の一様分布
-//   tri：±h の三角分布
-//   cpk：平均 c + shift、σ = (h − |shift|) / (3·Cpk) の正規分布（shift は公差中心からの平均のずれ）
-//   meas：実測の平均 mean と標準偏差 sd を使う正規分布
 function scalarStats(c, h, d){
   switch (d.dist) {
     case 'uniform': return {mu: c, sd: h / Math.sqrt(3)};
@@ -50,15 +38,6 @@ function scalarSample(c, h, d, r){
   }
 }
 
-// ---- 1次元の寄与項目 ----
-// 共通：{type, name, coef}  出力 = Σ coef × 項目の値
-//   dim  ：寸法 {nom, up, lo, dist...}             値 = 寸法そのもの
-//   prof ：輪郭度などの幾何公差 {t, dist...}        値 = 公差域内のずれ（±t/2）
-//   pos  ：位置度 {t, mmc, sup, slo, dist:'disc'|'normal'}
-//          値 = 位置のずれの1方向成分。Ⓜ ならサイズのずれ（最大実体から）だけ公差域が広がる
-//          サイズは公差の中央を中心に、公差幅を ±3σ とする正規分布と仮定する
-//   float：組付けの遊び（穴と軸・ボルト）{hnom,hup,hlo, fnom,fup,flo}
-//          値 = すき間の範囲内での一様なずれ（±すき間/2）。データムシフトもこれで表せる
 function itemModel(it){
   const a = it.coef;
   if (it.type === 'dim') {
@@ -72,11 +51,10 @@ function itemModel(it){
     return {a, nom: 0, c: 0, h, mu: s.mu, sd: s.sd, sample: r => scalarSample(0, h, it, r)};
   }
   if (it.type === 'pos') {
-    const w = it.mmc ? it.sup - it.slo : 0;          // ボーナス公差の最大
-    const h = (it.t + w) / 2;                         // ワーストケースの半幅
-    const sm = w / 2, ss = w / 6;                     // サイズのずれ（最大実体から）の平均と σ
-    const E2 = (it.t + sm) ** 2 + ss ** 2;            // E[(t + ボーナス)²]
-    // 円内一様：半径 R の円で1方向成分の分散は R²/4。正規：R を 3σ とみなす
+    const w = it.mmc ? it.sup - it.slo : 0;
+    const h = (it.t + w) / 2;
+    const sm = w / 2, ss = w / 6;
+    const E2 = (it.t + sm) ** 2 + ss ** 2;
     const sd = it.dist === 'normal' ? Math.sqrt(E2 / 36) : Math.sqrt(E2 / 16);
     return {a, nom: 0, c: 0, h, mu: 0, sd, sample: r => {
       const R = Math.abs(it.t + (it.mmc ? sm + gauss(r) * ss : 0)) / 2;
@@ -87,8 +65,8 @@ function itemModel(it){
   if (it.type === 'float') {
     const hc = it.hnom + (it.hup + it.hlo) / 2, hh = (it.hup - it.hlo) / 2;
     const fc = it.fnom + (it.fup + it.flo) / 2, fh = (it.fup - it.flo) / 2;
-    const h = Math.max(0, (it.hnom + it.hup) - (it.fnom + it.flo)) / 2;   // 最大の穴 − 最小の軸 の半分
-    const cm = hc - fc, cv = (hh / 3) ** 2 + (fh / 3) ** 2;               // すき間の平均と分散
+    const h = Math.max(0, (it.hnom + it.hup) - (it.fnom + it.flo)) / 2;
+    const cm = hc - fc, cv = (hh / 3) ** 2 + (fh / 3) ** 2;
     return {a, nom: 0, c: 0, h, mu: 0, sd: Math.sqrt((cm * cm + cv) / 12), sample: r => {
       const cl = Math.max(0, (hc + gauss(r) * hh / 3) - (fc + gauss(r) * fh / 3));
       return (r() - 0.5) * cl;
@@ -97,14 +75,11 @@ function itemModel(it){
   throw new Error('unknown type ' + it.type);
 }
 
-// 部品が公差を外れる見込みがあるか（ワーストケースは「全部品が公差内」が前提のため）
-//   meas：実測の平均 ± 3σ が公差域をはみ出す、cpk：Cpk が 1 未満
 function partWarn(d, c, h){
   if (d.dist === 'meas' && Math.abs(d.mean - c) + 3 * d.sd > h + 1e-12) return 'meas';
   if (d.dist === 'cpk' && d.cpk < 1 - 1e-12) return 'cpk';
   return null;
 }
-// 出力の Cpk（正規近似）。片側規格なら片側だけで求める
 function outCpk(mean, sd, smin, smax){
   if (smin === null && smax === null) return null;
   const inside = (smin === null || mean >= smin) && (smax === null || mean <= smax);
@@ -115,23 +90,19 @@ function outCpk(mean, sd, smin, smax){
   return Math.min(...a);
 }
 
-// ---- 出力1つ分の集計 ----
-// lin：{nom, center, wcHalf, mean, sd, rssHalf, contrib:[{wc, var}]}（線形化した結果）
-// samples：モンテカルロの出力値
 function summarize(lin, samples, smin, smax, warns = []){
   const res = {
     nom: lin.nom, center: lin.center,
     wcMin: lin.center - lin.wcHalf, wcMax: lin.center + lin.wcHalf, wcHalf: lin.wcHalf,
     mean: lin.mean, sd: lin.sd,
     stMin: lin.mean - 3 * lin.sd, stMax: lin.mean + 3 * lin.sd,
-    // 補正RSS（Bender）：公差の二乗和平方根に 1.5 を掛ける
     bdMin: lin.center - 1.5 * lin.rssHalf, bdMax: lin.center + 1.5 * lin.rssHalf, rssHalf: lin.rssHalf,
     contrib: lin.contrib,
     warns
   };
   if (samples && samples.length) {
     const s = Float64Array.from(samples).sort();
-    const q = p => {           // 分位点（線形補間）
+    const q = p => {
       const x = p * (s.length - 1), i = Math.floor(x), f = x - i;
       return i + 1 < s.length ? s[i] * (1 - f) + s[i + 1] * f : s[i];
     };
@@ -148,7 +119,6 @@ function summarize(lin, samples, smin, smax, warns = []){
   res.verdict = judge(res, smin, smax);
   return res;
 }
-// 正規近似による規格外れ率（ppm）
 function normalPpm(mu, sd, smin, smax){
   if (smin === null && smax === null) return null;
   if (!(sd > 0)) return ((smin !== null && mu < smin) || (smax !== null && mu > smax)) ? 1e6 : 0;
@@ -157,11 +127,6 @@ function normalPpm(mu, sd, smin, smax){
   if (smax !== null) p += 1 - normCdf((smax - mu) / sd);
   return p * 1e6;
 }
-// 判定
-//   合格    ：全部品が公差内である前提が成り立ち、ワーストケースでも規格内
-//   条件付き：統計（モンテカルロがあれば 0.135〜99.865%、なければ ±3σ）では規格内
-//   不合格  ：統計でも規格外
-// 実測分布や Cpk < 1 の部品を含むと「全部品が公差内」の前提が崩れるため、ワーストケースでは合格にしない
 function judge(r, smin, smax){
   if (smin === null && smax === null) return null;
   const inside = (lo, hi) => (smin === null || lo >= smin - 1e-12) && (smax === null || hi <= smax + 1e-12);
@@ -172,8 +137,6 @@ function judge(r, smin, smax){
   return 'ng';
 }
 
-// ---- 1次元の解析 ----
-// items：寄与項目の配列、opt：{n（モンテカルロの回数、0で省略）, seed, smin, smax}
 function analyze1D(items, opt){
   const ms = items.map(itemModel);
   const sumWc = ms.reduce((s, m) => s + Math.abs(m.a) * m.h, 0);
@@ -203,10 +166,6 @@ function analyze1D(items, opt){
   return summarize(lin, samples, opt.smin ?? null, opt.smax ?? null, warns);
 }
 
-// ---- 2次元ベクトルループ ----
-// vecs：[{name, ln,lup,llo（長さ）, an,aup,alo（角度°）, rel（true なら前のベクトルの向きからの角度）, dist, cpk}]
-// phi：測定方向（°）、(tx, ty)：目標点。出力1 = 目標点から見た終点の φ 方向成分、出力2 = φ+90° 方向成分
-// 変数の並び：[L1, θ1, L2, θ2, ...]
 function loop2D(vecs, p, phi, tx = 0, ty = 0){
   let th = 0, x = 0, y = 0;
   vecs.forEach((v, i) => {
@@ -218,7 +177,6 @@ function loop2D(vecs, p, phi, tx = 0, ty = 0){
   const dx = x - tx, dy = y - ty;
   return [dx * Math.cos(f) + dy * Math.sin(f), -dx * Math.sin(f) + dy * Math.cos(f), x, y];
 }
-// 各ベクトルの始点と終点（図を描くのに使う）
 function loopPoints(vecs, p){
   let th = 0, x = 0, y = 0;
   const pts = [{x, y, th}];
@@ -238,13 +196,11 @@ function vecParams(vecs){
   ps.forEach(q => Object.assign(q, scalarStats(q.c, q.h, q.d)));
   return ps;
 }
-// opt：{n, seed, phi, tx, ty, spec:[{min,max},{min,max}]}
 function analyze2D(vecs, opt){
   const ps = vecParams(vecs);
   const F = p => loop2D(vecs, p, opt.phi, opt.tx || 0, opt.ty || 0);
   const cen = ps.map(q => q.c), mus = ps.map(q => q.mu), noms = ps.map(q => q.nom);
   const f0 = F(cen);
-  // 感度係数：中心値のまわりで中心差分により数値微分する
   const sens = ps.map((q, i) => {
     const dlt = Math.max(Math.abs(q.h), Math.abs(cen[i]), 1) * 1e-6;
     const pp = cen.slice(), pm = cen.slice(); pp[i] += dlt; pm[i] -= dlt;
@@ -282,12 +238,6 @@ function analyze2D(vecs, opt){
   return {outs, sens, end: {x: f0[2], y: f0[3]}};
 }
 
-// ---- 公差の逆算 ----
-// 目標（target）を満たすには、調整できる項目の公差を何倍にすればよいかを二分法で求める
-//   mode '1d'：data = {items, spec:[{min,max}]}　'2d'：data = {vecs, phi, tx, ty, spec:[{..},{..}]}
-//   target = {type:'wc'}（ワーストケースで規格内）| {type:'cpk', cpk}（出力の Cpk ≥ 目標、正規近似）
-// 調整の対象：1次元は寸法・輪郭度など・位置度（φt のみ。ボーナス公差のもとのサイズ公差は変えない）
-//             実測分布と組付けの遊びは対象外。2次元は各ベクトルの長さと角度
 function evalOuts(mode, data){
   if (mode === '1d') { const sp = data.spec[0] || {}; return [analyze1D(data.items, {n: 0, smin: sp.min ?? null, smax: sp.max ?? null})]; }
   return analyze2D(data.vecs, {n: 0, phi: data.phi || 0, tx: data.tx || 0, ty: data.ty || 0, spec: data.spec}).outs;
@@ -301,7 +251,7 @@ function meetsTarget(outs, spec, target){
     const r = outs[k];
     if (!isFinite(r.sd) || r.sd < 0) return false;
     if (target.type === 'wc') {
-      if (r.warns.some(w => w)) return false;      // 公差外れの部品がある限りワーストケースは保証できない
+      if (r.warns.some(w => w)) return false;
       if ((lo !== null && r.wcMin < lo - 1e-12) || (hi !== null && r.wcMax > hi + 1e-12)) return false;
     } else if (!(r.cpk >= target.cpk - 1e-9)) return false;
   }
@@ -313,7 +263,6 @@ function allocVars(mode, data){
   else data.vecs.forEach((q, i) => { v.push({i, part: 'l'}, {i, part: 'a'}); });
   return v;
 }
-// 公差域の中心を保ったまま、公差の半幅を k 倍にする
 function scaleData(mode, data, vars, k){
   const d = JSON.parse(JSON.stringify(data));
   let ok = true;
@@ -328,7 +277,6 @@ function scaleData(mode, data, vars, k){
         it.t *= k;
         if (it.type === 'prof' && it.dist === 'cpk' && Math.abs(it.shift || 0) >= it.t / 2 && it.t > 0) ok = false;
       }
-      // 半幅が 0 なのに平均のずれが残る場合は、Cpk の定義が成り立たない
       if (it.dist === 'cpk' && (it.shift || 0) !== 0 && k === 0) ok = false;
     } else {
       const q = d.vecs[i], [u, l] = part === 'l' ? ['lup', 'llo'] : ['aup', 'alo'];
@@ -362,10 +310,8 @@ function allocate(mode, data, target){
     met: meetsTarget(base, data.spec, target),
     uniform: vars.length ? findK(mode, data, target, vars) : null,
     single: vars.map(v => ({...v, ...findK(mode, data, target, [v])})),
-    // 両側規格のとき、平均を規格中心に寄せるのに必要な量（基準寸法の調整量の目安）
     center: base.map((r, k) => { const sp = data.spec[k] || {}; return (sp.min ?? null) !== null && (sp.max ?? null) !== null ? (sp.min + sp.max) / 2 - r.mean : null; })
   };
 }
 
 if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget};
-// ===== 計算エンジンここまで =====

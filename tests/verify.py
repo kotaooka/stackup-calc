@@ -1,5 +1,3 @@
-# エンジンの計算結果を、Python で独立に計算し直して照合する
-#   node tests/cases.js → python tests/verify.py
 import json, math, itertools, random
 from pathlib import Path
 
@@ -10,7 +8,6 @@ def check(name, got, exp, tol):
     print(f"{'OK ' if ok else 'NG '} {name}: エンジン {got:.6f} / 検算 {exp:.6f}")
     if not ok: fails.append(name)
 
-# ---- 1次元：各項目の (係数, 中心, 半幅, 平均, σ) を独立に求める ----
 def model(it):
     a, t = it['coef'], it['type']
     if t == 'dim':
@@ -32,7 +29,6 @@ def model(it):
     if t == 'pos':
         w = (it['sup'] - it['slo']) if it['mmc'] else 0
         h = (it['t'] + w) / 2
-        # 公差域の直径 D = t + ボーナス（ボーナスは平均 w/2、σ w/6）。円内一様なら1方向の分散は E[(D/2)²]/4
         ED2 = (it['t'] + w/2)**2 + (w/6)**2
         sd = math.sqrt(ED2/4/4) if it['dist'] == 'disc' else math.sqrt(ED2/4/9)
         return a, 0, 0, h, 0, sd
@@ -47,7 +43,6 @@ for k, case in enumerate(d['d1'], 1):
     items, r = case['items'], case['res']
     ms = [model(it) for it in items]
     check(f'1次元 例{k} 基準値', r['nom'], sum(a*n for a, n, *_ in ms), 1e-9)
-    # ワーストケースは、寸法の上下限の全組み合わせ（総当たり）と、幾何公差・遊びの ±半幅 で求める
     lims = [(c - h, c + h) for a, n, c, h, mu, sd in ms]
     vals = [sum(a * v for (a, *_), v in zip(ms, combo)) for combo in itertools.product(*lims)]
     check(f'1次元 例{k} WC最小（総当たり）', r['wcMin'], min(vals), 1e-9)
@@ -58,7 +53,6 @@ for k, case in enumerate(d['d1'], 1):
     check(f'1次元 例{k} MCのσ（±1.5%）', r['mc']['sd'], sd, sd * 0.015)
     check(f'1次元 例{k} MCの平均（±σ/100）', r['mc']['mean'], mu, sd * 0.01)
 
-# ---- 2次元：ループの式を独立に書き、感度は前進・後退差分で別に求める ----
 v, opt = d['d2']['vecs'], d['d2']['opt']
 def loop(p):
     th = x = y = 0.0
@@ -80,7 +74,6 @@ for i in range(len(cen)):
 for i in range(len(cen)):
     for k in range(2):
         check(f'2次元 感度 変数{i+1} 出力{k+1}', d['d2']['sens'][i][k], sens[i][k], 1e-3 * max(1, abs(sens[i][k])))
-# モンテカルロ（Python 側でも別の乱数で回す）
 random.seed(11)
 def samp(c, h, dist):
     if dist == 'uniform': return c + random.uniform(-h, h)
@@ -100,13 +93,11 @@ for k in range(2):
     m = acc[k][0]/N; s2 = math.sqrt(acc[k][1]/N - m*m)
     check(f'2次元 出力{k+1} MCのσ（Python のMCと ±2%）', r['mc']['sd'], s2, s2 * 0.02)
 
-# ---- 判定 ----
 for k, j in enumerate(d['judge'], 1):
     ok = j['got'] == j['exp']
     print(f"{'OK ' if ok else 'NG '} 判定の例{k}: エンジン {j['got']} / 期待 {j['exp']}")
     if not ok: fails.append(f'判定の例{k}')
 
-# ---- 逆算：見つけた倍率で、目標のちょうど境界になっているか ----
 def stats1d(items):
     ms = [model(it) for it in items]
     center = sum(a*c for a, n, c, h, mu, sd in ms); wc = sum(abs(a)*h for a, n, c, h, mu, sd in ms)
@@ -135,7 +126,6 @@ def stats2d(dd):
         res.append((f0[k], sum(abs(s[k])*h for s, h in zip(sens, hs)), f0[k], math.sqrt(sum((s[k]*q)**2 for s, q in zip(sens, sds)))))
     return res
 def margin(st, spec, target):
-    # 目標に対する余裕（0 なら境界）。全出力のうち最も厳しいもの
     m = []
     for (center, wc, mean, sd), sp in zip(st, spec):
         lo, hi = sp.get('min'), sp.get('max')
@@ -157,7 +147,7 @@ for a in d['alloc']:
     check(f"{name} 全項目同率 k={a['k']:.4f} の余裕（0 が境界）", mg, 0, 1e-6)
     for n, s1 in enumerate(a['single']):
         if s1['scaled'] is None: continue
-        if s1['k'] == 0:   # 0 まで縮めても境界に届かない場合は余裕が正になる
+        if s1['k'] == 0:
             continue
         check(f"{name} 1項目（変数{n+1}）k={s1['k']:.4f} の余裕", margin(st(s1['scaled']), a['data']['spec'], a['target']), 0, 1e-6)
 
