@@ -19,7 +19,7 @@ node tests/cases.js
 python tests/verify.py
 node tests/analytic.js
 ```
-- push の前に `/verify` を実行する（上の検査に加え、docs/sw.js の更新漏れ、README の「計算の検証」、計算・規格の表・期待値を変えたときの `standard-checker` による照合もまとめて行う）。
+- push の前に、qc-workbench-new-tool スキルの「push の前の確認」（`references/verify.md`）を行う（上の検査に加え、docs/sw.js の更新漏れ、README の「計算の検証」、スクリーンショットと og 画像、計算・規格の表・期待値を変えたときの規格の照合をまとめて確かめる）。
 - `git diff --exit-code` は埋め込みが最新かの確認。`python tools/build.py` で差分が出たら、その結果をコミットに含める。
 
 ## 検算の原則
@@ -29,4 +29,4 @@ node tests/analytic.js
 - `src/` を変えたら `python tools/build.py` で `docs/index.html` を作り直す。
 - `docs/` の中を変えたら `docs/sw.js` の `VERSION` を上げる（上げないと PWA で古い版が残る）。
 - 新しいファイルを公開に加えたら `docs/sw.js` の `ASSETS` にも足す。
-- 見た目を変えたら `docs/screenshots/` を撮り直す（手順は docs/development.md の「ツールの使い方」）。`docs/og.png` を作るスクリプトは無いので、作り直しが要りそうなら報告に書く。
+- 見た目を変えたら `docs/screenshots/` を `tools/screenshots.py` で、ツール名・説明・札を変えたら og 画像を `tools/make_og.py` で作り直す（手順は docs/development.md の「ツールの使い方」と、qc-workbench-new-tool の `references/images.md`）。
