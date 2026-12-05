@@ -1,4 +1,4 @@
-const VERSION = 'v1.0.8';
+const VERSION = 'v1.0.9';
 const APP_CACHE = `stackup-calc-${VERSION}`;
 const FONT_CACHE = 'stackup-calc-fonts';
 

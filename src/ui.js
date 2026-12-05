@@ -516,7 +516,7 @@ function renderContrib(){
   const r = last.res, names = outNames();
   if (last.p.mode === '1d') {
     const items = last.p.items, o = r.outs[0];
-    $('legend').innerHTML = `<span><i style="background:var(--bar1)"></i>統計（分散の割合）</span><span><i style="background:var(--bar2)"></i>ワーストケース（|係数|×半幅 の割合）</span>`;
+    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>統計（分散の割合）</span><span><i style="background:var(--bar2)"></i>ワーストケース（|係数|×半幅 の割合）</span>`;
     const mx = Math.max(...o.contrib.map(c => Math.max(c.var, c.wc)), 1e-9);
     $('contrib').innerHTML = items.map((it, k) => {
       const c = o.contrib[k];
@@ -525,7 +525,7 @@ function renderContrib(){
       return contribRow(it.name, sub, c.var / mx, c.wc / mx, pctT(c.var), dr);
     }).join('');
   } else {
-    $('legend').innerHTML = `<span><i style="background:var(--bar1)"></i>${esc(names[0])}（分散の割合）</span><span><i style="background:var(--bar2)"></i>${esc(names[1])}（分散の割合）</span>`;
+    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>${esc(names[0])}（分散の割合）</span><span><i style="background:var(--bar2)"></i>${esc(names[1])}（分散の割合）</span>`;
     const c0 = r.outs[0].contrib, c1 = r.outs[1].contrib;
     const mx = Math.max(...c0.map(c => c.var), ...c1.map(c => c.var), 1e-9);
     let h = '';
@@ -566,10 +566,10 @@ const tolText = it => {
 };
 function axisTicks(lo, hi, X, y, n){
   const step = niceStep((hi - lo) / n), d = decOf(step);
-  let g = `<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" style="stroke:var(--sub)"/>`;
+  let g = `<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" style="stroke:var(--ink2)"/>`;
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) {
-    g += `<line x1="${X(v)}" y1="${y}" x2="${X(v)}" y2="${y + 4}" style="stroke:var(--sub)"/>`;
-    g += `<text x="${X(v)}" y="${y + 15}" text-anchor="middle" font-size="10.5" style="fill:var(--sub)">${(Math.abs(v) < step / 1e6 ? 0 : v).toFixed(d)}</text>`;
+    g += `<line x1="${X(v)}" y1="${y}" x2="${X(v)}" y2="${y + 4}" style="stroke:var(--ink2)"/>`;
+    g += `<text x="${X(v)}" y="${y + 15}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${(Math.abs(v) < step / 1e6 ? 0 : v).toFixed(d)}</text>`;
   }
   return g;
 }
@@ -618,7 +618,7 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
   const Y = d => curveTop + curveH - d / ymax * curveH;
   if (hist) hist.forEach((d, k) => {
     if (d <= 0) return;
-    g += `<rect x="${X(lo + k * bw) + 0.5}" y="${Y(d)}" width="${Math.max(0.5, X(lo + (k + 1) * bw) - X(lo + k * bw) - 1)}" height="${curveTop + curveH - Y(d)}" style="fill:var(--pur)" opacity="0.35"/>`;
+    g += `<rect x="${X(lo + k * bw) + 0.5}" y="${Y(d)}" width="${Math.max(0.5, X(lo + (k + 1) * bw) - X(lo + k * bw) - 1)}" height="${curveTop + curveH - Y(d)}" style="fill:var(--s4)" opacity="0.35"/>`;
   });
   if (r.sd > 0) {
     let path = '';
@@ -626,23 +626,23 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
       const v = lo + (hi - lo) * k / 160;
       path += (k ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(Math.exp(-0.5 * ((v - r.mean) / r.sd) ** 2) * pk).toFixed(1);
     }
-    g += `<path d="${path}" fill="none" style="stroke:var(--acc)" stroke-width="1.8"/>`;
+    g += `<path d="${path}" fill="none" style="stroke:var(--accent)" stroke-width="1.8"/>`;
   }
   g += `<line x1="${L}" y1="${curveTop + curveH}" x2="${W - R}" y2="${curveTop + curveH}" style="stroke:var(--line)"/>`;
-  g += `<text x="${L - 8}" y="${curveTop + 12}" text-anchor="end" font-size="11" style="fill:var(--pur)">${r.mc ? 'MC' : ''}</text>`;
-  g += `<text x="${L - 8}" y="${curveTop + 28}" text-anchor="end" font-size="11" style="fill:var(--acc)">${narrow ? '正規' : '正規近似'}</text>`;
+  g += `<text x="${L - 8}" y="${curveTop + 12}" text-anchor="end" font-size="11" style="fill:var(--s4)">${r.mc ? 'MC' : ''}</text>`;
+  g += `<text x="${L - 8}" y="${curveTop + 28}" text-anchor="end" font-size="11" style="fill:var(--accent)">${narrow ? '正規' : '正規近似'}</text>`;
   const bar = (y, mn, mx, label, c) =>
-    `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" style="fill:var(--sub)">${label}</text>
+    `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" style="fill:var(--ink2)">${label}</text>
      <line x1="${X(mn)}" y1="${y}" x2="${X(mx)}" y2="${y}" style="stroke:var(--${c})" stroke-width="6" stroke-linecap="round"/>
-     <text x="${X(mn)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--sub)">${fmt(mn)}</text>
-     <text x="${X(mx)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--sub)">${fmt(mx)}</text>`;
+     <text x="${X(mn)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mn)}</text>
+     <text x="${X(mx)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
   if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : 'モンテカルロ', 'pur');
   g += bar(y2, r.stMin, r.stMax, narrow ? '統計' : '統計 ±3σ', 'acc');
   g += bar(y3, r.wcMin, r.wcMax, narrow ? 'WC' : 'ワーストケース', 'warn');
-  g += `<line x1="${X(r.mean)}" y1="${curveTop}" x2="${X(r.mean)}" y2="${y3 + 10}" style="stroke:var(--fg)" stroke-width="1"/>`;
+  g += `<line x1="${X(r.mean)}" y1="${curveTop}" x2="${X(r.mean)}" y2="${y3 + 10}" style="stroke:var(--ink)" stroke-width="1"/>`;
   if (Math.abs(r.mean - r.center) > (hi - lo) * 1e-3) {
-    g += `<line x1="${X(r.center)}" y1="${curveTop}" x2="${X(r.center)}" y2="${y3 + 10}" style="stroke:var(--sub)" stroke-dasharray="2 3"/>`;
-    g += `<text x="${X(r.center)}" y="${curveTop + curveH - 4}" text-anchor="middle" font-size="10" style="fill:var(--sub)">公差中心</text>`;
+    g += `<line x1="${X(r.center)}" y1="${curveTop}" x2="${X(r.center)}" y2="${y3 + 10}" style="stroke:var(--ink2)" stroke-dasharray="2 3"/>`;
+    g += `<text x="${X(r.center)}" y="${curveTop + curveH - 4}" text-anchor="middle" font-size="10" style="fill:var(--ink2)">公差中心</text>`;
   }
   const sl = specLines(smin, smax, X, curveTop - 6, y3 + 10, curveTop - 11, key, o);
   g += sl.g + axisTicks(lo, hi, X, yAxis, narrow ? 5 : 7);
@@ -674,10 +674,10 @@ function drawBlocks(items, r, W){
   FIG.blocks = {list, p: scP, n: scN, midY: (yP + bh + yN) / 2, L, yP, yN, bh, endP, endN};
   const gx0 = Math.min(endP, endN), gx1 = Math.max(endP, endN);
   let g = '', hits = '', handles = '';
-  g += `<text x="${L}" y="${yTitle}" font-size="11.5" style="fill:var(--acc)">すき間を広げる側（＋）</text>`;
+  g += `<text x="${L}" y="${yTitle}" font-size="11.5" style="fill:var(--accent)">すき間を広げる側（＋）</text>`;
   g += `<text x="${L}" y="${yN - 8}" font-size="11.5" style="fill:var(--warn)">すき間を狭める側（−）</text>`;
-  if (!pos.length) g += `<rect x="${L}" y="${yP}" width="${spanP}" height="${bh}" rx="5" fill="none" style="stroke:var(--acc)" stroke-dasharray="5 4"/><text x="${L + spanP / 2}" y="${yP + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--sub)">＋側の寸法をここに置く</text>`;
-  if (!neg.length) g += `<rect x="${L}" y="${yN}" width="${spanN}" height="${bh}" rx="5" fill="none" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${L + spanN / 2}" y="${yN + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--sub)">−側の寸法をここに置く</text>`;
+  if (!pos.length) g += `<rect x="${L}" y="${yP}" width="${spanP}" height="${bh}" rx="5" fill="none" style="stroke:var(--accent)" stroke-dasharray="5 4"/><text x="${L + spanP / 2}" y="${yP + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">＋側の寸法をここに置く</text>`;
+  if (!neg.length) g += `<rect x="${L}" y="${yN}" width="${spanN}" height="${bh}" rx="5" fill="none" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${L + spanN / 2}" y="${yN + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">−側の寸法をここに置く</text>`;
   const gc = r.nom < 0 ? 'ng' : 'ok', gy = endN <= endP ? yN : yP;
   g += `<line x1="${gx1}" y1="${yP}" x2="${gx1}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
   g += `<line x1="${gx0}" y1="${yP}" x2="${gx0}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
@@ -685,7 +685,7 @@ function drawBlocks(items, r, W){
   const gcx = (gx0 + gx1) / 2;
   g += `<text x="${gcx}" y="${gy + 16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--${gc})">${r.nom < 0 ? '干渉' : 'すき間'}</text>`;
   g += `<text x="${gcx}" y="${gy + 31}" text-anchor="middle" font-size="11.5" style="fill:var(--${gc})">${fmt(r.nom)}</text>`;
-  g += `<line x1="${L}" y1="${yP - 4}" x2="${L}" y2="${yN + bh + 4}" style="stroke:var(--sub)" stroke-width="1.2"/>`;
+  g += `<line x1="${L}" y1="${yP - 4}" x2="${L}" y2="${yN + bh + 4}" style="stroke:var(--ink2)" stroke-width="1.2"/>`;
   const maxE = Math.max(...dims.map(it => Math.abs(it.coef) * (it.up - it.lo) / 2), 1e-12);
   list.forEach(b => {
     const it = b.it, c = b.row === 'p' ? 'acc' : 'warn', y = b.row === 'p' ? yP : yN;
@@ -695,17 +695,17 @@ function drawBlocks(items, r, W){
     g += `<rect x="${xe - bw / 2}" y="${y}" width="${bw}" height="${bh}" style="fill:var(--${c})" opacity="0.45"/>`;
     const a = it.coef, coefT = Math.abs(a) === 1 ? '' : `${fmtT(Math.abs(a))}×`;
     const inner = b.w - 10;
-    g += `<text x="${b.x + 6}" y="${y + 15}" font-size="12" style="fill:var(--fg)" pointer-events="none">${esc(fitText(it.name, inner, 12))}</text>`;
-    g += `<text x="${b.x + 6}" y="${y + 30}" font-size="11" style="fill:var(--sub)" pointer-events="none">${esc(fitText(`${coefT}${fmtT(it.nom)} ${tolText(it)}`, inner, 11))}</text>`;
+    g += `<text x="${b.x + 6}" y="${y + 15}" font-size="12" style="fill:var(--ink)" pointer-events="none">${esc(fitText(it.name, inner, 12))}</text>`;
+    g += `<text x="${b.x + 6}" y="${y + 30}" font-size="11" style="fill:var(--ink2)" pointer-events="none">${esc(fitText(`${coefT}${fmtT(it.nom)} ${tolText(it)}`, inner, 11))}</text>`;
     hits += `<rect class="blk" x="${b.x}" y="${y}" width="${b.w}" height="${bh}" fill="transparent" data-drag="bmove" data-i="${it.idx}"/>`;
     handles += `<circle class="h-ring" cx="${xe}" cy="${y + bh / 2}" r="5.5" style="stroke:var(--${c})" pointer-events="none"/>`;
     handles += `<circle cx="${xe}" cy="${y + bh / 2}" r="13" fill="transparent" data-drag="bnom" data-i="${it.idx}"/>`;
   });
   const tg = (drag && drag.kind === 'bmove' && drag.moved && drag.target) || (pal && pal.moved && pal.target);
-  if (tg) { const y = tg.row === 'p' ? yP : yN; g += `<line x1="${tg.x}" y1="${y - 5}" x2="${tg.x}" y2="${y + bh + 5}" style="stroke:var(--fg)" stroke-width="3"/>`; }
+  if (tg) { const y = tg.row === 'p' ? yP : yN; g += `<line x1="${tg.x}" y1="${y - 5}" x2="${tg.x}" y2="${y + bh + 5}" style="stroke:var(--ink)" stroke-width="3"/>`; }
   if (drag && drag.kind === 'bmove' && drag.moved && drag.pt) {
     const b = list.find(b => b.it.idx === drag.i);
-    if (b) g += `<rect x="${drag.pt.x - b.w / 2}" y="${drag.pt.y - bh / 2}" width="${b.w}" height="${bh}" rx="4" style="fill:var(--card);stroke:var(--fg)" fill-opacity="0.85" stroke-dasharray="4 3" pointer-events="none"/><text x="${drag.pt.x - b.w / 2 + 6}" y="${drag.pt.y + 4}" font-size="12" style="fill:var(--fg)" pointer-events="none">${esc(fitText(b.it.name, b.w - 10))}</text>`;
+    if (b) g += `<rect x="${drag.pt.x - b.w / 2}" y="${drag.pt.y - bh / 2}" width="${b.w}" height="${bh}" rx="4" style="fill:var(--surface);stroke:var(--ink)" fill-opacity="0.85" stroke-dasharray="4 3" pointer-events="none"/><text x="${drag.pt.x - b.w / 2 + 6}" y="${drag.pt.y + 4}" font-size="12" style="fill:var(--ink)" pointer-events="none">${esc(fitText(b.it.name, b.w - 10))}</text>`;
   }
 
   const yG = yN + bh + 40;
@@ -723,15 +723,15 @@ function drawBlocks(items, r, W){
   FIG.blk = {lo, hi, x0: ax0, x1: ax1};
   const X = v => ax0 + (v - lo) / (hi - lo) * (ax1 - ax0);
   g += `<rect x="${L}" y="${yG}" width="${W - L - R}" height="1" style="fill:var(--line)"/>`;
-  g += `<text x="${L}" y="${yG + 16}" font-size="12" font-weight="600" style="fill:var(--fg)">すき間の内訳（ワーストケースの積み上げ）</text>`;
+  g += `<text x="${L}" y="${yG + 16}" font-size="12" font-weight="600" style="fill:var(--ink)">すき間の内訳（ワーストケースの積み上げ）</text>`;
   const rowH = 18, yr0 = yG + 46, ce = r.center;
   let cum = 0;
   items.forEach((it, k) => {
     const c = r.contrib[k], e = Math.abs(c.a) * c.h, y = yr0 + k * rowH;
     const col = it.type !== 'dim' ? 'pur' : it.coef >= 0 ? 'acc' : 'warn';
     const isSel = sel === it.idx;
-    g += `<text x="${L}" y="${y + 4}" font-size="11.5" style="fill:var(--fg)"${isSel ? ' font-weight="700"' : ''}>${esc(fitText(it.name, labW - 62, 11.5))}</text>`;
-    g += `<text x="${ax0 - 6}" y="${y + 4}" text-anchor="end" font-size="11" style="fill:var(--sub)">±${fmt(e)}</text>`;
+    g += `<text x="${L}" y="${y + 4}" font-size="11.5" style="fill:var(--ink)"${isSel ? ' font-weight="700"' : ''}>${esc(fitText(it.name, labW - 62, 11.5))}</text>`;
+    g += `<text x="${ax0 - 6}" y="${y + 4}" text-anchor="end" font-size="11" style="fill:var(--ink2)">±${fmt(e)}</text>`;
     if (cum > 0) g += `<rect x="${X(ce - cum)}" y="${y - 2}" width="${Math.max(0.5, X(ce + cum) - X(ce - cum))}" height="4" style="fill:var(--bar2)" opacity="0.6"/>`;
     if (e > 0) {
       g += `<rect x="${X(ce - cum - e)}" y="${y - 5}" width="${Math.max(0.8, X(ce - cum) - X(ce - cum - e))}" height="10" rx="2" style="fill:var(--${col})" opacity="0.85"/>`;
@@ -745,17 +745,17 @@ function drawBlocks(items, r, W){
   const sbar = (y, mn, mx, label, c) =>
     `<text x="${L}" y="${y + 4}" font-size="11.5" font-weight="600" style="fill:var(--${c})">${label}</text>
      <line x1="${X(mn)}" y1="${y}" x2="${X(mx)}" y2="${y}" style="stroke:var(--${c})" stroke-width="7" stroke-linecap="round"/>
-     <text x="${Math.max(ax0 + 14, X(mn))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--sub)">${fmt(mn)}</text>
-     <text x="${Math.min(ax1 - 14, X(mx))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--sub)">${fmt(mx)}</text>`;
+     <text x="${Math.max(ax0 + 14, X(mn))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mn)}</text>
+     <text x="${Math.min(ax1 - 14, X(mx))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
   ys += 16;
   g += sbar(ys, r.wcMin, r.wcMax, 'ワーストケース', 'warn'); ys += rowH + 8;
   g += sbar(ys, r.stMin, r.stMax, '統計 ±3σ', 'acc'); ys += rowH + 8;
   if (r.mc) { g += sbar(ys, r.mc.lo, r.mc.hi, 'モンテカルロ', 'pur'); ys += rowH + 8; }
-  g += `<line x1="${X(ce)}" y1="${yr0 - 12}" x2="${X(ce)}" y2="${ys - 8}" style="stroke:var(--fg)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  g += `<line x1="${X(ce)}" y1="${yr0 - 12}" x2="${X(ce)}" y2="${ys - 8}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>`;
   const sl = specLines(smin, smax, X, yr0 - 14, ys - 8, yG + 34, 'blk', 0);
   const yAxis = ys + 4;
   g += sl.g + axisTicks(lo, hi, X, yAxis, narrow ? 4 : 8);
-  if (geo.length) g += `<text x="${W - R}" y="${yN + bh + 16}" text-anchor="end" font-size="11" style="fill:var(--pur)">＋ 幾何公差・遊び${geo.length}項目（基準値0。内訳に表示）</text>`;
+  if (geo.length) g += `<text x="${W - R}" y="${yN + bh + 16}" text-anchor="end" font-size="11" style="fill:var(--s4)">＋ 幾何公差・遊び${geo.length}項目（基準値0。内訳に表示）</text>`;
   const H = yAxis + 24;
   return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="積み上げブロック図">${g}${hits}${handles}${sl.hit}</svg>`;
 }
@@ -779,24 +779,24 @@ function drawVec(vecs, d, W = 640, frz = null){
   FIG.vec = {...mp, W, H, pw, ph, pts};
   const X = x => pw / 2 + (x - mp.cx) * mp.s, Y = y => ph / 2 - (y - mp.cy) * mp.s;
   let g = arrowDefs(['acc', 'ok', 'warn']);
-  g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--sub)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--sub)">原点</text>`;
+  g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--ink2)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--ink2)">原点</text>`;
   const f = (d.phi || 0) * Math.PI / 180, al = Math.min(W, H) * 0.16;
   const ax = [[Math.cos(f), Math.sin(f), d.names[0] || '出力1', 'ok'], [-Math.sin(f), Math.cos(f), d.names[1] || '出力2', 'warn']];
   ax.forEach(([ux, uy, t, c]) => {
     g += `<line x1="${X(tx)}" y1="${Y(ty)}" x2="${X(tx) + ux * al}" y2="${Y(ty) - uy * al}" style="stroke:var(--${c})" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah-${c})"/>`;
     g += `<text x="${X(tx) + ux * (al + 12)}" y="${Y(ty) - uy * (al + 12) + 4}" text-anchor="middle" font-size="11" style="fill:var(--${c})">${esc(t)}</text>`;
   });
-  g += `<path d="M${X(tx) - 5},${Y(ty) - 5}L${X(tx) + 5},${Y(ty) + 5}M${X(tx) - 5},${Y(ty) + 5}L${X(tx) + 5},${Y(ty) - 5}" style="stroke:var(--fg)" stroke-width="1.6"/>`;
-  g += `<text x="${Math.max(X(tx) - 8, textW('目標点', 11) + 2)}" y="${Y(ty) - 8}" text-anchor="end" font-size="11" style="fill:var(--fg)">目標点</text>`;
+  g += `<path d="M${X(tx) - 5},${Y(ty) - 5}L${X(tx) + 5},${Y(ty) + 5}M${X(tx) - 5},${Y(ty) + 5}L${X(tx) + 5},${Y(ty) - 5}" style="stroke:var(--ink)" stroke-width="1.6"/>`;
+  g += `<text x="${Math.max(X(tx) - 8, textW('目標点', 11) + 2)}" y="${Y(ty) - 8}" text-anchor="end" font-size="11" style="fill:var(--ink)">目標点</text>`;
   vecs.forEach((v, i) => {
     const a = pts[i], b = pts[i + 1];
-    g += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" style="stroke:var(--acc)" stroke-width="2.4" marker-end="url(#ah-acc)"/>`;
+    g += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" style="stroke:var(--accent)" stroke-width="2.4" marker-end="url(#ah-acc)"/>`;
     const mx = (X(a.x) + X(b.x)) / 2, my = (Y(a.y) + Y(b.y)) / 2;
     const nx = -(Y(b.y) - Y(a.y)), ny = X(b.x) - X(a.x), nl = Math.hypot(nx, ny) || 1;
     const lbl = `${v.name} ${v.ln}`;
     const lx = Math.min(Math.max(mx + nx / nl * 12, textW(lbl, 11.5) / 2 + 2), pw - textW(lbl, 11.5) / 2 - 2);
-    g += `<text x="${lx}" y="${my + ny / nl * 12 + 4}" text-anchor="middle" font-size="11.5" style="fill:var(--fg)" pointer-events="none">${esc(lbl)}</text>`;
-    g += `<circle class="h-ring" cx="${X(b.x)}" cy="${Y(b.y)}" r="5.5" style="stroke:var(--acc)" pointer-events="none"/>`;
+    g += `<text x="${lx}" y="${my + ny / nl * 12 + 4}" text-anchor="middle" font-size="11.5" style="fill:var(--ink)" pointer-events="none">${esc(lbl)}</text>`;
+    g += `<circle class="h-ring" cx="${X(b.x)}" cy="${Y(b.y)}" r="5.5" style="stroke:var(--accent)" pointer-events="none"/>`;
   });
   g += drawInset(pts, d, wide ? W - iw - 6 : 6, wide ? (H - ih) / 2 : ph + 4, iw, ih, mp.s);
   vecs.forEach((v, i) => { const b = pts[i + 1]; g += `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="15" fill="transparent" data-drag="tip" data-i="${v.idx}" data-k="${i}"/>`; });
@@ -811,9 +811,9 @@ function drawInset(pts, d, ox, oy, iw, ih, s0){
   const s = Math.min(iw, ih) * 0.32 / ext;
   const cx = ox + iw / 2, cy = oy + ih / 2 + 6;
   const P = (x, y) => [cx + (x - tx) * s, cy - (y - ty) * s];
-  let g = `<rect x="${ox}" y="${oy}" width="${iw}" height="${ih}" rx="6" style="fill:var(--card);stroke:var(--line)"/>`;
+  let g = `<rect x="${ox}" y="${oy}" width="${iw}" height="${ih}" rx="6" style="fill:var(--surface);stroke:var(--line)"/>`;
   const mag = s / s0;
-  g += `<text x="${ox + 8}" y="${oy + 15}" font-size="11" style="fill:var(--sub)">目標点付近の拡大（約${mag >= 10 ? Math.round(mag).toLocaleString('ja-JP') : mag.toPrecision(2)}倍）</text>`;
+  g += `<text x="${ox + 8}" y="${oy + 15}" font-size="11" style="fill:var(--ink2)">目標点付近の拡大（約${mag >= 10 ? Math.round(mag).toLocaleString('ja-JP') : mag.toPrecision(2)}倍）</text>`;
   const al = Math.min(iw, ih) * 0.4;
   [[ux, uy, 'ok', g1], [-uy, ux, 'warn', g2]].forEach(([ax, ay, c, val]) => {
     const [x0, y0] = P(tx, ty);
@@ -823,8 +823,8 @@ function drawInset(pts, d, ox, oy, iw, ih, s0){
     g += `<line x1="${x0}" y1="${y0}" x2="${fx}" y2="${fy}" style="stroke:var(--${c})" stroke-width="3" opacity="0.8"/>`;
   });
   const [x0, y0] = P(tx, ty), [ex, ey] = P(end.x, end.y);
-  g += `<path d="M${x0 - 4},${y0 - 4}L${x0 + 4},${y0 + 4}M${x0 - 4},${y0 + 4}L${x0 + 4},${y0 - 4}" style="stroke:var(--fg)" stroke-width="1.5"/>`;
-  g += `<circle cx="${ex}" cy="${ey}" r="3.5" style="fill:var(--acc)"/>`;
+  g += `<path d="M${x0 - 4},${y0 - 4}L${x0 + 4},${y0 + 4}M${x0 - 4},${y0 + 4}L${x0 + 4},${y0 - 4}" style="stroke:var(--ink)" stroke-width="1.5"/>`;
+  g += `<circle cx="${ex}" cy="${ey}" r="3.5" style="fill:var(--accent)"/>`;
   g += `<text x="${ox + 8}" y="${oy + ih - 22}" font-size="11.5" font-weight="600" style="fill:var(--ok)">${esc(d.names[0] || '出力1')} ${fmt(g1)}</text>`;
   g += `<text x="${ox + 8}" y="${oy + ih - 7}" font-size="11.5" font-weight="600" style="fill:var(--warn)">${esc(d.names[1] || '出力2')} ${fmt(g2)}</text>`;
   return g;
@@ -1091,7 +1091,7 @@ function renderCases(){
     if (c.cur) rr = last ? {p: last.p, res: last.res, pending: last.pending} : null;
     else rr = caseResult(c.mode, c.data);
     const ops = c.cur ? '' : `<button class="sm" data-cload="${c.i}">呼び出す</button> <button class="sm" data-cdel="${c.i}">削除</button>`;
-    const title = `${esc(c.name)}<br><span class="sub" style="color:var(--sub);font-size:11px">${c.mode === '1d' ? '1次元' : '2次元'}</span>`;
+    const title = `${esc(c.name)}<br><span class="sub" style="color:var(--ink2);font-size:11px">${c.mode === '1d' ? '1次元' : '2次元'}</span>`;
     if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">計算できる項目がない</td><td>${ops}</td></tr>`; continue; }
     const outs = rr.res.outs, nm = outNames(c.mode, c.mode === '2d' ? c.data : state.d2);
     outs.forEach((o, k) => {
