@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 FONTS = pathlib.Path(sys.argv[1])
-OUT = REPO / "docs/images"
+OUT = REPO / "docs/screenshots"
 OUT.mkdir(parents=True, exist_ok=True)
 
 PKGS = {
@@ -81,4 +81,4 @@ with sync_playwright() as pw:
     shot(p, "#sec-vfig", "vecfig.png")
     c.close()
     b.close()
-print("docs/images/*.png を書き出した")
+print("docs/screenshots/*.png を書き出した")
