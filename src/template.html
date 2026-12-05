@@ -31,30 +31,30 @@
 </script>
 <style>
 :root{
-  /* 色・字体は cpk-calc / sampling-calc / msa-calc / logit-calc / deltae-calc と共通 */
-  --bg:#eef1f4;--card:#ffffff;--fg:#15212c;--sub:#475563;--line:#d5dce3;
-  --acc:#1d5c96;--acc-ink:#ffffff;--ok:#17703a;--warn:#8a5300;--ng:#ad2a22;--bar1:#1d5c96;--bar2:#94a3b8;--pur:#8c5bd6;
+  /* 色・字体は qc-workbench の DESIGN.md 1・2 章（--bar2 は図の第 2 系列の灰色、印刷では --s4 を濃くする） */
+  --bg:#eef1f4;--surface:#ffffff;--ink:#15212c;--ink2:#475563;--muted:#74818e;--line:#d5dce3;--grid:#e4e9ee;
+  --accent:#1d5c96;--accent-ink:#ffffff;--accent-weak:#e1ebf5;--ok:#17703a;--warn:#8a5300;--ng:#ad2a22;--bar2:#94a3b8;--s4:#8c5bd6;
   --f-ui:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,"Consolas",monospace;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#11161b;--card:#19212a;--fg:#e6ecf2;--sub:#a9b5c1;--line:#2b3641;
-    --acc:#6ba6df;--acc-ink:#0d1620;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar1:#6ba6df;--bar2:#64748b;--pur:#a07ae0;
+    --bg:#11161b;--surface:#19212a;--ink:#e6ecf2;--ink2:#a9b5c1;--muted:#7d8996;--line:#2b3641;--grid:#253039;
+    --accent:#6ba6df;--accent-ink:#0d1620;--accent-weak:#1c2f43;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar2:#64748b;--s4:#a07ae0;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#11161b;--card:#19212a;--fg:#e6ecf2;--sub:#a9b5c1;--line:#2b3641;
-  --acc:#6ba6df;--acc-ink:#0d1620;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar1:#6ba6df;--bar2:#64748b;--pur:#a07ae0;
+  --bg:#11161b;--surface:#19212a;--ink:#e6ecf2;--ink2:#a9b5c1;--muted:#7d8996;--line:#2b3641;--grid:#253039;
+  --accent:#6ba6df;--accent-ink:#0d1620;--accent-weak:#1c2f43;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar2:#64748b;--s4:#a07ae0;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 /* 固定ヘッダーに隠れないよう、入力欄へ移動したときに上を空ける */
 .card,.it{scroll-margin-top:120px}
-body{text-autospace:normal;margin:0;background:var(--bg);color:var(--fg);
+body{text-autospace:normal;margin:0;background:var(--bg);color:var(--ink);
   font-family:var(--f-ui);font-size:15px;line-height:1.5}
-main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column}
+main{max-width:1120px;margin:0 auto;padding:16px;display:flex;flex-direction:column}
 /* 狭い画面では列の囲みを無効にし、order で縦の並び順を決める */
 .col-l,.col-r,.figs{display:contents}
 .intro{order:0}#sec-items,#sec-vecs{order:1}#sec-set2{order:2}#sec-spec{order:3}#sec-res{order:4}
@@ -64,62 +64,62 @@ main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:colu
 body.m1d .only-2d,body.m2d .only-1d{display:none!important}
 /* 上部ヘッダー（QC Workbench のツール共通：戻るリンク・名前・テーマ切替・タブ） */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top-in{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:12px 0}
+.top-in{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:12px 0}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .brand h1{font-size:1.15rem;margin:0;letter-spacing:.02em}
-.brand .std{font-size:.78rem;color:var(--sub)}
-.brand .home{font-size:.78rem;color:var(--sub);text-decoration:none;margin-right:-6px}
-.brand .home:hover{color:var(--acc);text-decoration:underline}
-.brand .crumb{font-size:.78rem;color:var(--sub);margin-right:-6px}
+.brand .std{font-size:.78rem;color:var(--ink2)}
+.brand .home{font-size:.78rem;color:var(--ink2);text-decoration:none;margin-right:-6px}
+.brand .home:hover{color:var(--accent);text-decoration:underline}
+.brand .crumb{font-size:.78rem;color:var(--ink2);margin-right:-6px}
 .brand .theme{margin-left:auto}
 nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{flex:0 0 auto;border:0;border-radius:0;background:none;color:var(--sub);font-size:.92rem;padding:8px 12px 10px;cursor:pointer;border-bottom:3px solid transparent}
-nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--acc);font-weight:700}
-nav.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.lead{color:var(--sub);font-size:13px;margin:0 0 10px}
+nav.tabs button{flex:0 0 auto;border:0;border-radius:0;background:none;color:var(--ink2);font-size:.92rem;padding:8px 12px 10px;cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lead{color:var(--ink2);font-size:13px;margin:0 0 10px}
 .toolbar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap;align-items:center}
 .toolbar .sp{flex:1}
 button:disabled{opacity:.4;cursor:default}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 10px}
 input,select,button{font:inherit;color:inherit}
 input[type=text],input[type=number],select{width:100%;padding:6px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:0}
 input[type=number]{text-align:right;font-family:var(--f-num)}
 input.bad{border-color:var(--ng)}
-button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button.sm{padding:3px 9px;font-size:13px}
-button.x{padding:4px 9px;color:var(--sub)}
+button.x{padding:4px 9px;color:var(--ink2)}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-#notice{display:none;margin:0 0 12px;padding:8px 12px;border-radius:8px;border:1px solid var(--acc);font-size:13px}
+#notice{display:none;margin:0 0 12px;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);font-size:13px}
 #notice.on{display:flex;gap:10px;align-items:center}
 #sharePanel{margin:0 0 12px}
 #sharePanel .grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
 /* 入力の行（寄与項目・ベクトル） */
 .it{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
-.it.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.it.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .it.flash{animation:flash 1s}
-@keyframes flash{0%{background:color-mix(in srgb,var(--acc) 22%,transparent)}100%{background:transparent}}
+@keyframes flash{0%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:transparent}}
 .it-h{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px;align-items:end}
 .it-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 .fld{display:block;min-width:0}
-.fld>span{display:block;font-size:11px;color:var(--sub);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld>span{display:block;font-size:11px;color:var(--ink2);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:6px;grid-column:span 2}
 .it .err1{grid-column:1/-1;color:var(--ng);font-size:12px}
 .it .err1:empty{display:none}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid2 label,.set label{font-size:12px;color:var(--sub);display:block;margin-bottom:2px}
+.grid2 label,.set label{font-size:12px;color:var(--ink2);display:block;margin-bottom:2px}
 .set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .spec-o{margin-bottom:8px}.spec-o>div:first-child{font-size:13px;font-weight:600;margin-bottom:4px}
 /* 結果の表 */
 table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 table.res th,table.res td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
-table.res th{color:var(--sub);font-weight:600;font-size:12px}
-table.res td.k,table.res th.k{text-align:left;color:var(--sub);font-size:12.5px;font-weight:400}
+table.res th{color:var(--ink2);font-weight:600;font-size:12px}
+table.res td.k,table.res th.k{text-align:left;color:var(--ink2);font-size:12.5px;font-weight:400}
 table.res tr.big td{font-weight:600}
-table.res .sub{font-size:12px;font-weight:400;color:var(--sub)}
-.pending{color:var(--sub);font-weight:400}
+table.res .sub{font-size:12px;font-weight:400;color:var(--ink2)}
+.pending{color:var(--ink2);font-weight:400}
 .v-ok{color:var(--ok);font-weight:600}.v-warn{color:var(--warn);font-weight:600}.v-ng{color:var(--ng);font-weight:600}
 .verdict{margin-top:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:14px}
 .verdict.ok{color:var(--ok);border-color:var(--ok)}.verdict.warn{color:var(--warn);border-color:var(--warn)}.verdict.ng{color:var(--ng);border-color:var(--ng)}
@@ -128,25 +128,25 @@ table.res .sub{font-size:12px;font-weight:400;color:var(--sub)}
 .contrib .item{display:grid;grid-template-columns:8em 1fr 7.5em;gap:8px;align-items:center;margin:4px 0;font-size:13px;border-radius:6px;padding:2px 4px}
 .contrib .item[data-drag]{cursor:ew-resize}
 .contrib .item[data-drag]:hover{background:var(--bg)}
-.contrib .tol{font-size:11px;color:var(--sub);display:block}
+.contrib .tol{font-size:11px;color:var(--ink2);display:block}
 .bars{display:flex;flex-direction:column;gap:2px}
-.bar{height:8px;border-radius:4px;background:var(--bar1);min-width:1px}
+.bar{height:8px;border-radius:4px;background:var(--accent);min-width:1px}
 .bar.b2{background:var(--bar2)}
-.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right;color:var(--sub)}
-.legend{font-size:12px;color:var(--sub);display:flex;gap:14px;margin-bottom:4px;flex-wrap:wrap}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink2)}
+.legend{font-size:12px;color:var(--ink2);display:flex;gap:14px;margin-bottom:4px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .err{color:var(--ng);font-size:13px;margin-top:6px}
-.note{font-size:12px;color:var(--sub);margin-top:8px}
-.hint{font-size:12px;color:var(--sub);margin:-4px 0 8px}
+.note{font-size:12px;color:var(--ink2);margin-top:8px}
+.hint{font-size:12px;color:var(--ink2);margin:-4px 0 8px}
 .fig svg{display:block;width:100%;height:auto}
 .fig text{font-family:inherit}
 /* ブロック図のパレット */
 .palette{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .chip{border-radius:999px;padding:4px 11px;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.chip.p{border-color:var(--acc);color:var(--acc)}
+.chip.p{border-color:var(--accent);color:var(--accent)}
 .chip.n{border-color:var(--warn);color:var(--warn)}
-.chip.g{border-color:var(--pur);color:var(--pur)}
-#ghost{position:fixed;pointer-events:none;z-index:50;padding:4px 11px;border-radius:999px;font-size:13px;background:var(--card);border:1px solid var(--acc);box-shadow:0 4px 12px rgba(0,0,0,.2);display:none}
+.chip.g{border-color:var(--s4);color:var(--s4)}
+#ghost{position:fixed;pointer-events:none;z-index:50;padding:4px 11px;border-radius:999px;font-size:13px;background:var(--surface);border:1px solid var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.2);display:none}
 /* 図と寄与率は横方向（2次元の図は全方向）のドラッグで操作する */
 .dragzone{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #vecFig{touch-action:none}
@@ -154,15 +154,15 @@ table.res .sub{font-size:12px;font-weight:400;color:var(--sub)}
 [data-drag]{cursor:ew-resize}
 [data-drag=tip]{cursor:move}
 [data-drag=bmove]{cursor:grab}
-.h-ring{fill:var(--card);stroke-width:2}
-details summary{cursor:pointer;font-size:13px;color:var(--sub)}
+.h-ring{fill:var(--surface);stroke-width:2}
+details summary{cursor:pointer;font-size:13px;color:var(--ink2)}
 details .note{margin-top:4px}
 /* 逆算・ケース比較の表 */
 table.tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 table.tb th,table.tb td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
-table.tb th{color:var(--sub);font-weight:600;font-size:12px}
+table.tb th{color:var(--ink2);font-weight:600;font-size:12px}
 table.tb .l{text-align:left}
-table.tb tr.cur td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+table.tb tr.cur td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .scroll{overflow-x:auto}
 table.tb.wide{min-width:600px}
 table.tb button{white-space:nowrap}
@@ -171,7 +171,7 @@ table.tb button{white-space:nowrap}
 .casebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px}
 /* 印刷用レポート（画面では非表示） */
 #report{display:none}
-.foot{max-width:860px;margin:0 auto;padding:4px 16px 24px;font-size:.78rem;color:var(--sub)}
+.foot{max-width:1120px;margin:0 auto;padding:4px 16px 24px;font-size:.78rem;color:var(--muted)}
 .foot a{color:inherit}
 .foot .support a{white-space:nowrap}
 @media (max-width:600px){
@@ -204,8 +204,8 @@ table.tb button{white-space:nowrap}
 }
 @media print{
   :root,:root:not([data-theme="light"]){
-    --bg:#fff;--card:#fff;--fg:#000;--sub:#444;--line:#bbb;
-    --acc:#1d5c96;--acc-ink:#ffffff;--ok:#17703a;--warn:#8a5300;--ng:#ad2a22;--bar1:#1d5c96;--bar2:#94a3b8;--pur:#6d3fb8;
+    --bg:#fff;--surface:#fff;--ink:#000;--ink2:#444;--line:#bbb;
+    --muted:#666;--accent:#1d5c96;--accent-ink:#ffffff;--ok:#17703a;--warn:#8a5300;--ng:#ad2a22;--bar2:#94a3b8;--s4:#6d3fb8;
   }
   body{background:#fff;font-size:10.5pt}
   main,#ghost,header.top,.foot{display:none!important}
