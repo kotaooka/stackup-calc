@@ -1,15 +1,34 @@
-# 公差積み上げ計算（stackup-calc）
+<div align="center">
 
-公差の積み上げ（スタックアップ）を計算する Web ツールです。
+<img src="docs/icons/icon-512.png" width="112" alt="">
 
-**https://kotaooka.github.io/stackup-calc/**
+<h1>公差積み上げ計算（stackup-calc）</h1>
+
+<p><b>公差の積み上げ（スタックアップ）を計算する Web ツールです。</b></p>
+
+<p>
+<a href="https://kotaooka.github.io/stackup-calc/"><b>Web 版を開く</b></a> ·
+<a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="#計算の検証"><b>計算の検証</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/stackup-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/stackup-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/stackup-calc?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p>
+<img src="docs/screenshots/overview.png" width="800" alt="画面全体（1次元・例題を読み込んだ状態）">
+</p>
+
+</div>
 
 - インストールは不要で、ブラウザで開くだけで使えます
 - **入力したデータやファイルは、この端末の外に送りません**。計算はすべてブラウザの中で行います
 - 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 一度開けば**オフラインでも動きます**。スマートフォンやPCにアプリとして追加することもできます
-
-![画面全体（1次元・例題を読み込んだ状態）](docs/screenshots/overview.png)
 
 ## できること
 
