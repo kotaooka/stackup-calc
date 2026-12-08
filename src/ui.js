@@ -1,5 +1,7 @@
 const KEY = 'stackup-calc-v2', KEY_OLD = 'stackup-calc-v1', KEY_CASES = 'stackup-calc-cases';
 const $ = id => document.getElementById(id);
+const T = I18N.t;
+const numL = n => I18N.lang === 'en' ? String(n) : n.toLocaleString('ja-JP');
 const SVGNS = 'http://www.w3.org/2000/svg';
 const fmt = v => (Math.abs(v) < 5e-10 ? 0 : v).toFixed(3);
 const fmtT = v => String(+(+v).toFixed(4));
@@ -15,23 +17,23 @@ const FIG = {};
 
 const SAMPLE1 = {
   items: [
-    {type:'dim',  name:'ハウジング内幅', nom:50,  up:0.10, lo:-0.10, coef:1,  dist:'normal'},
-    {type:'dim',  name:'部品A幅',       nom:20,  up:0.05, lo:-0.05, coef:-1, dist:'normal'},
-    {type:'dim',  name:'部品B幅',       nom:20,  up:0.05, lo:-0.05, coef:-1, dist:'normal'},
-    {type:'dim',  name:'スペーサ 厚さ',   nom:9.5, up:0.00, lo:-0.08, coef:-1, dist:'cpk', cpk:1.33, shift:0},
-    {type:'pos',  name:'取付穴の位置度',  t:0.1, mmc:true, sup:0.1, slo:0, coef:1, dist:'disc'},
-    {type:'float',name:'締結の遊び',      hnom:6.2, hup:0.05, hlo:0, fnom:6, fup:0, flo:-0.05, coef:1, dist:'uniform'}
+    {type:'dim',  name:T('ハウジング内幅'), nom:50,  up:0.10, lo:-0.10, coef:1,  dist:'normal'},
+    {type:'dim',  name:T('部品A幅'),       nom:20,  up:0.05, lo:-0.05, coef:-1, dist:'normal'},
+    {type:'dim',  name:T('部品B幅'),       nom:20,  up:0.05, lo:-0.05, coef:-1, dist:'normal'},
+    {type:'dim',  name:T('スペーサ 厚さ'),   nom:9.5, up:0.00, lo:-0.08, coef:-1, dist:'cpk', cpk:1.33, shift:0},
+    {type:'pos',  name:T('取付穴の位置度'),  t:0.1, mmc:true, sup:0.1, slo:0, coef:1, dist:'disc'},
+    {type:'float',name:T('締結の遊び'),      hnom:6.2, hup:0.05, hlo:0, fnom:6, fup:0, flo:-0.05, coef:1, dist:'uniform'}
   ],
   spec: [{min:0.15, max:0.95}]
 };
 const SAMPLE2 = {
   vecs: [
-    {name:'ブラケット',   ln:100,  lup:0.10, llo:-0.10, an:0,  aup:0.10, alo:-0.10, rel:false, dist:'normal'},
-    {name:'アーム',       ln:50,   lup:0.05, llo:-0.05, an:90, aup:0.20, alo:-0.20, rel:true,  dist:'normal'},
-    {name:'パネル',       ln:99.5, lup:0.10, llo:-0.10, an:90, aup:0.10, alo:-0.10, rel:true,  dist:'normal'},
-    {name:'パネル端',     ln:49.8, lup:0.05, llo:-0.05, an:90, aup:0.10, alo:-0.10, rel:true,  dist:'normal'}
+    {name:T('ブラケット'),   ln:100,  lup:0.10, llo:-0.10, an:0,  aup:0.10, alo:-0.10, rel:false, dist:'normal'},
+    {name:T('アーム'),       ln:50,   lup:0.05, llo:-0.05, an:90, aup:0.20, alo:-0.20, rel:true,  dist:'normal'},
+    {name:T('パネル'),       ln:99.5, lup:0.10, llo:-0.10, an:90, aup:0.10, alo:-0.10, rel:true,  dist:'normal'},
+    {name:T('パネル端'),     ln:49.8, lup:0.05, llo:-0.05, an:90, aup:0.10, alo:-0.10, rel:true,  dist:'normal'}
   ],
-  phi: 0, tx: 0, ty: 0, names: ['すき間', '段差'],
+  phi: 0, tx: 0, ty: 0, names: [T('すき間'), T('段差')],
   spec: [{min:0.2, max:0.8}, {min:-0.3, max:0.7}]
 };
 const DEF = {
@@ -41,13 +43,13 @@ const DEF = {
   float: {hnom:6.6, hup:0.1, hlo:0, fnom:6, fup:0, flo:-0.1, dist:'uniform'}
 };
 const NUMKEYS = {dim:['nom','up','lo'], prof:['t'], pos:['t','sup','slo'], float:['hnom','hup','hlo','fnom','fup','flo']};
-const TYPE_NAME = {dim:'寸法', prof:'輪郭度など', pos:'位置度', float:'組付けの遊び'};
+const TYPE_NAME = {dim:T('寸法'), prof:T('輪郭度など'), pos:T('位置度'), float:T('組付けの遊び')};
 const DISTS = {
-  dim:   [['normal','正規（±3σ）'],['uniform','一様'],['tri','三角'],['cpk','Cpk指定'],['meas','実測（平均・σ）']],
-  prof:  [['normal','正規（±3σ）'],['uniform','一様'],['tri','三角'],['cpk','Cpk指定']],
-  pos:   [['disc','円内一様'],['normal','正規（±3σ）']],
-  float: [['uniform','一様']],
-  vec:   [['normal','正規（±3σ）'],['uniform','一様'],['tri','三角'],['cpk','Cpk指定']]
+  dim:   [['normal',T('正規（±3σ）')],['uniform',T('一様')],['tri',T('三角')],['cpk',T('Cpk指定')],['meas',T('実測（平均・σ）')]],
+  prof:  [['normal',T('正規（±3σ）')],['uniform',T('一様')],['tri',T('三角')],['cpk',T('Cpk指定')]],
+  pos:   [['disc',T('円内一様')],['normal',T('正規（±3σ）')]],
+  float: [['uniform',T('一様')]],
+  vec:   [['normal',T('正規（±3σ）')],['uniform',T('一様')],['tri',T('三角')],['cpk',T('Cpk指定')]]
 };
 const DIST_NAME = Object.fromEntries(Object.values(DISTS).flat());
 const MC_N = [0, 10000, 100000, 1000000];
@@ -92,7 +94,7 @@ function sanitize(d){
     dropped += vs.filter(x => !x).length;
     const nm = Array.isArray(d.d2.names) ? d.d2.names : [];
     st.d2 = {vecs: vs.filter(Boolean), phi: N(d.d2.phi) ?? 0, tx: N(d.d2.tx) ?? 0, ty: N(d.d2.ty) ?? 0,
-             names: [S(nm[0], 20) || 'すき間', S(nm[1], 20) || '段差'], spec: sanSpec(d.d2.spec, 2)};
+             names: [S(nm[0], 20) || T('すき間'), S(nm[1], 20) || T('段差')], spec: sanSpec(d.d2.spec, 2)};
   }
   if (d.alloc && typeof d.alloc === 'object') st.alloc = {type: d.alloc.type === 'wc' ? 'wc' : 'cpk', cpk: N(d.alloc.cpk) > 0 ? N(d.alloc.cpk) : 1.33};
   return {state: st, dropped};
@@ -114,7 +116,7 @@ function sanCase(c){
   if (!c || typeof c !== 'object') return null;
   const mode = c.mode === '2d' ? '2d' : '1d';
   const st = sanitize({mode, [mode === '1d' ? 'd1' : 'd2']: c.data}).state;
-  return {name: S(c.name, 40) || 'ケース', saved: S(c.saved, 40), mode, data: mode === '1d' ? st.d1 : st.d2};
+  return {name: S(c.name, 40) || T('ケース'), saved: S(c.saved, 40), mode, data: mode === '1d' ? st.d1 : st.d2};
 }
 function loadCases(){ try { const a = JSON.parse(localStorage.getItem(KEY_CASES) || '[]'); return Array.isArray(a) ? a.map(sanCase).filter(Boolean) : []; } catch(e) { return []; } }
 function saveCases(){ try { localStorage.setItem(KEY_CASES, JSON.stringify(cases)); } catch(e) {} }
@@ -152,48 +154,48 @@ $('noticeClose').onclick = () => $('notice').classList.remove('on');
 const numF = (k, label, v, extra = '', cls = '') =>
   `<label class="fld ${cls}"><span>${label}</span><input type="number" step="any" data-k="${k}" value="${v ?? ''}" ${extra}></label>`;
 const distSel = (kind, v) =>
-  `<label class="fld"><span>分布</span><select data-k="dist" data-rebuild>${DISTS[kind].map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  `<label class="fld"><span>${T('分布')}</span><select data-k="dist" data-rebuild>${DISTS[kind].map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
 
 function itemHTML(it, i){
-  const typeSel = `<label class="fld"><span>種類</span><select data-k="type" data-rebuild>${Object.entries(TYPE_NAME).map(([k, t]) => `<option value="${k}"${k === it.type ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const typeSel = `<label class="fld"><span>${T('種類')}</span><select data-k="type" data-rebuild>${Object.entries(TYPE_NAME).map(([k, t]) => `<option value="${k}"${k === it.type ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
   let b = '';
   if (it.type === 'dim') {
-    b += numF('nom', '基準寸法', it.nom) + numF('up', '上の許容差', it.up) + numF('lo', '下の許容差', it.lo);
+    b += numF('nom', T('基準寸法'), it.nom) + numF('up', T('上の許容差'), it.up) + numF('lo', T('下の許容差'), it.lo);
   } else if (it.type === 'prof') {
-    b += numF('t', '公差値t', it.t, 'min="0"');
+    b += numF('t', T('公差値t'), it.t, 'min="0"');
   } else if (it.type === 'pos') {
-    b += numF('t', '位置度φt', it.t, 'min="0"');
-    b += `<label class="chk"><input type="checkbox" data-k="mmc" data-rebuild${it.mmc ? ' checked' : ''}> Ⓜ（最大実体公差方式）</label>`;
-    if (it.mmc) b += numF('sup', 'サイズの上の許容差', it.sup, '', 'nl') + numF('slo', 'サイズの下の許容差', it.slo);
+    b += numF('t', T('位置度φt'), it.t, 'min="0"');
+    b += `<label class="chk"><input type="checkbox" data-k="mmc" data-rebuild${it.mmc ? ' checked' : ''}> ${T('Ⓜ（最大実体公差方式）')}</label>`;
+    if (it.mmc) b += numF('sup', T('サイズの上の許容差'), it.sup, '', 'nl') + numF('slo', T('サイズの下の許容差'), it.slo);
   } else if (it.type === 'float') {
-    b += numF('hnom', '穴 基準寸法', it.hnom) + numF('hup', '穴 上の許容差', it.hup) + numF('hlo', '穴 下の許容差', it.hlo);
-    b += numF('fnom', '軸・ボルト 基準寸法', it.fnom, '', 'nl') + numF('fup', '軸 上の許容差', it.fup) + numF('flo', '軸 下の許容差', it.flo);
+    b += numF('hnom', T('穴 基準寸法'), it.hnom) + numF('hup', T('穴 上の許容差'), it.hup) + numF('hlo', T('穴 下の許容差'), it.hlo);
+    b += numF('fnom', T('軸・ボルト 基準寸法'), it.fnom, '', 'nl') + numF('fup', T('軸 上の許容差'), it.fup) + numF('flo', T('軸 下の許容差'), it.flo);
   }
-  if (it.dist === 'cpk') b += numF('cpk', 'Cpk', it.cpk, 'min="0.01"', it.type === 'dim' ? 'nl' : '') + numF('shift', '平均のずれ', it.shift ?? 0);
-  if (it.dist === 'meas') b += numF('mean', '実測の平均', it.mean, '', 'nl') + numF('sd', '実測のσ', it.sd, 'min="0"');
+  if (it.dist === 'cpk') b += numF('cpk', 'Cpk', it.cpk, 'min="0.01"', it.type === 'dim' ? 'nl' : '') + numF('shift', T('平均のずれ'), it.shift ?? 0);
+  if (it.dist === 'meas') b += numF('mean', T('実測の平均'), it.mean, '', 'nl') + numF('sd', T('実測のσ'), it.sd, 'min="0"');
   b += `<div class="err1"></div>`;
   return `<div class="it${i === sel ? ' sel' : ''}" data-i="${i}">
     <div class="it-h">
-      <label class="fld fld-name"><span>名称</span><input type="text" data-k="name" value="${esc(it.name)}" placeholder="項目${i + 1}"></label>
+      <label class="fld fld-name"><span>${T('名称')}</span><input type="text" data-k="name" value="${esc(it.name)}" placeholder="${T('項目{0}', i + 1)}"></label>
       ${typeSel}
-      ${numF('coef', '係数', it.coef)}
+      ${numF('coef', T('係数'), it.coef)}
       ${distSel(it.type, it.dist)}
-      <button class="x" title="この項目を削除" data-del>✕</button>
+      <button class="x" title="${T('この項目を削除')}" aria-label="${T('この項目を削除')}" data-del>✕</button>
     </div>
     <div class="it-b">${b}</div></div>`;
 }
 function vecHTML(v, i){
   return `<div class="it" data-i="${i}">
     <div class="it-h">
-      <label class="fld fld-name"><span>名称</span><input type="text" data-k="name" value="${esc(v.name)}" placeholder="ベクトル${i + 1}"></label>
-      <label class="fld"><span>角度の基準</span><select data-k="rel"><option value="0"${v.rel ? '' : ' selected'}>x軸から</option><option value="1"${v.rel ? ' selected' : ''}>前から</option></select></label>
+      <label class="fld fld-name"><span>${T('名称')}</span><input type="text" data-k="name" value="${esc(v.name)}" placeholder="${T('ベクトル{0}', i + 1)}"></label>
+      <label class="fld"><span>${T('角度の基準')}</span><select data-k="rel"><option value="0"${v.rel ? '' : ' selected'}>${T('x軸から')}</option><option value="1"${v.rel ? ' selected' : ''}>${T('前から')}</option></select></label>
       ${v.dist === 'cpk' ? numF('cpk', 'Cpk', v.cpk, 'min="0.01"') : '<span></span>'}
       ${distSel('vec', v.dist)}
-      <button class="x" title="このベクトルを削除" data-del>✕</button>
+      <button class="x" title="${T('このベクトルを削除')}" aria-label="${T('このベクトルを削除')}" data-del>✕</button>
     </div>
     <div class="it-b">
-      ${numF('ln', '長さmm', v.ln)}${numF('lup', '長さ 上の許容差', v.lup)}${numF('llo', '長さ 下の許容差', v.llo)}
-      ${numF('an', '角度 °', v.an, '', 'nl')}${numF('aup', '角度 上の許容差', v.aup)}${numF('alo', '角度 下の許容差', v.alo)}
+      ${numF('ln', T('長さmm'), v.ln)}${numF('lup', T('長さ 上の許容差'), v.lup)}${numF('llo', T('長さ 下の許容差'), v.llo)}
+      ${numF('an', T('角度 °'), v.an, '', 'nl')}${numF('aup', T('角度 上の許容差'), v.aup)}${numF('alo', T('角度 下の許容差'), v.alo)}
       <div class="err1"></div>
     </div></div>`;
 }
@@ -204,14 +206,14 @@ function renderInputs(){
   renderSpec();
   syncSettings();
 }
-function outNames(mode = state.mode, d2 = state.d2){ return mode === '1d' ? ['出力（すき間）'] : [d2.names[0] || '出力1', d2.names[1] || '出力2']; }
+function outNames(mode = state.mode, d2 = state.d2){ return mode === '1d' ? [T('出力（すき間）')] : [d2.names[0] || T('出力1'), d2.names[1] || T('出力2')]; }
 function specArr(){ return state.mode === '1d' ? state.d1.spec : state.d2.spec; }
 function renderSpec(){
   const names = outNames();
   $('specBox').innerHTML = specArr().map((sp, o) =>
     `<div class="spec-o">${names.length > 1 ? `<div>${esc(names[o])}</div>` : ''}
-     <div class="grid2"><div><label>下限</label><input type="number" step="any" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
-     <div><label>上限</label><input type="number" step="any" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
+     <div class="grid2"><div><label>${T('下限')}</label><input type="number" step="any" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
+     <div><label>${T('上限')}</label><input type="number" step="any" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
 }
 function syncSettings(){
   $('mcn').value = String(state.n);
@@ -274,8 +276,8 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addItem(b
 $('addVec').onclick = () => { state.d2.vecs.push({name:'', ln:10, lup:0.05, llo:-0.05, an:0, aup:0.1, alo:-0.1, rel:true, dist:'normal'}); commit(); save(); renderInputs(); calc(); };
 $('sample1').onclick = () => { state.d1 = clone(SAMPLE1); sel = null; commit(); save(); renderInputs(); calc(); };
 $('sample2').onclick = () => { state.d2 = clone(SAMPLE2); commit(); save(); renderInputs(); calc(); };
-$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice('寄与項目をすべて消した。「元に戻す」で戻せる。'); };
-$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice('ベクトルをすべて消した。「元に戻す」で戻せる。'); };
+$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice(T('寄与項目をすべて消した。「元に戻す」で戻せる。')); };
+$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice(T('ベクトルをすべて消した。「元に戻す」で戻せる。')); };
 $('specBox').addEventListener('input', e => {
   const el = e.target; specArr()[+el.dataset.o][el.dataset.s] = el.value === '' ? null : Number(el.value); save(); commitLater(); calc();
 });
@@ -285,7 +287,7 @@ $('mcn').onchange = () => { state.n = Number($('mcn').value); save(); commit(); 
 $('tab1d').onclick = () => { state.mode = '1d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
 $('tab2d').onclick = () => { state.mode = '2d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
 {
-  const THEMES = ['auto', 'light', 'dark'], LABEL = {auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク'};
+  const THEMES = ['auto', 'light', 'dark'], LABEL = {auto: T('表示：自動'), light: T('表示：ライト'), dark: T('表示：ダーク')};
   const THEME_KEY = 'qc-workbench-theme', OLD_THEME_KEY = 'stackup-calc-theme';
   const readTheme = () => {
     try {
@@ -345,23 +347,23 @@ function checkItem(it){
   const bad = ['coef', ...NUMKEYS[it.type]].filter(k => !(it.type === 'pos' && !it.mmc && (k === 'sup' || k === 'slo')) && !isNum(it[k]));
   if (it.dist === 'cpk') { if (!(it.cpk > 0)) bad.push('cpk'); if (it.shift !== undefined && it.shift !== null && !isNum(it.shift)) bad.push('shift'); }
   if (it.dist === 'meas') { if (!isNum(it.mean)) bad.push('mean'); if (!(it.sd >= 0)) bad.push('sd'); }
-  if (bad.length) return {bad, msg:'数値が未入力または不正'};
-  if (it.type === 'dim' && it.up < it.lo) return {bad:['up'], msg:'上の許容差が下の許容差より小さい'};
-  if ((it.type === 'prof' || it.type === 'pos') && it.t < 0) return {bad:['t'], msg:'公差値が負'};
-  if (it.type === 'pos' && it.mmc && it.sup < it.slo) return {bad:['sup'], msg:'サイズの上の許容差が下より小さい'};
-  if (it.type === 'float' && (it.hup < it.hlo || it.fup < it.flo)) return {bad:['hup','fup'], msg:'上の許容差が下の許容差より小さい'};
+  if (bad.length) return {bad, msg:T('数値が未入力または不正')};
+  if (it.type === 'dim' && it.up < it.lo) return {bad:['up'], msg:T('上の許容差が下の許容差より小さい')};
+  if ((it.type === 'prof' || it.type === 'pos') && it.t < 0) return {bad:['t'], msg:T('公差値が負')};
+  if (it.type === 'pos' && it.mmc && it.sup < it.slo) return {bad:['sup'], msg:T('サイズの上の許容差が下より小さい')};
+  if (it.type === 'float' && (it.hup < it.hlo || it.fup < it.flo)) return {bad:['hup','fup'], msg:T('上の許容差が下の許容差より小さい')};
   if (it.dist === 'cpk' && it.shift) {
     const h = it.type === 'dim' ? (it.up - it.lo) / 2 : it.t / 2;
-    if (Math.abs(it.shift) >= h) return {bad:['shift'], msg:'平均のずれが公差の半幅以上（Cpkが定義できない）'};
+    if (Math.abs(it.shift) >= h) return {bad:['shift'], msg:T('平均のずれが公差の半幅以上（Cpkが定義できない）')};
   }
   return null;
 }
 function checkVec(v){
   const bad = ['ln','lup','llo','an','aup','alo'].filter(k => !isNum(v[k]));
   if (v.dist === 'cpk' && !(v.cpk > 0)) bad.push('cpk');
-  if (bad.length) return {bad, msg:'数値が未入力または不正'};
-  if (v.lup < v.llo) return {bad:['lup'], msg:'長さの上の許容差が下より小さい'};
-  if (v.aup < v.alo) return {bad:['aup'], msg:'角度の上の許容差が下より小さい'};
+  if (bad.length) return {bad, msg:T('数値が未入力または不正')};
+  if (v.lup < v.llo) return {bad:['lup'], msg:T('長さの上の許容差が下より小さい')};
+  if (v.aup < v.alo) return {bad:['aup'], msg:T('角度の上の許容差が下より小さい')};
   return null;
 }
 function markRows(box, arr, check){
@@ -375,13 +377,13 @@ function prepare(mode, data){
   if (mode === '1d') {
     const ok = [], errs = [];
     data.items.forEach((it, i) => (checkItem(it) ? errs : ok).push(i));
-    const items = ok.map(i => ({...data.items[i], shift: data.items[i].shift || 0, name: data.items[i].name || `項目${i + 1}`, idx: i}));
+    const items = ok.map(i => ({...data.items[i], shift: data.items[i].shift || 0, name: data.items[i].name || T('項目{0}', i + 1), idx: i}));
     const sp = data.spec[0];
     return {mode, items, errs, empty: !items.length, spec: data.spec, opt: {smin: sp.min, smax: sp.max}};
   }
   const ok = [], errs = [];
   data.vecs.forEach((v, i) => (checkVec(v) ? errs : ok).push(i));
-  const vecs = ok.map(i => ({...data.vecs[i], name: data.vecs[i].name || `ベクトル${i + 1}`, idx: i}));
+  const vecs = ok.map(i => ({...data.vecs[i], name: data.vecs[i].name || T('ベクトル{0}', i + 1), idx: i}));
   return {mode, vecs, errs, empty: !vecs.length, spec: data.spec, names: data.names,
           opt: {phi: data.phi || 0, tx: data.tx || 0, ty: data.ty || 0, spec: data.spec}};
 }
@@ -420,17 +422,17 @@ function calc(){
     const data = state.mode === '1d' ? state.d1 : state.d2;
     if (state.mode === '1d') markRows($('items'), state.d1.items, checkItem); else markRows($('vecs'), state.d2.vecs, checkVec);
     const p = prepare(state.mode, data);
-    $('rowErr').textContent = p.errs.length ? `${p.errs.map(i => i + 1).join('・')}行目は入力に不備があるため計算から外している` : '';
+    $('rowErr').textContent = p.errs.length ? T('{0}行目は入力に不備があるため計算から外している', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y))) : '';
     const names = outNames();
-    $('dfigT0').textContent = `${names[0]}の分布と規格`;
-    $('dfigT1').textContent = `${names[1] || ''}の分布と規格`;
+    $('dfigT0').textContent = T('{0}の分布と規格', names[0]);
+    $('dfigT1').textContent = T('{0}の分布と規格', names[1] || '');
     if (p.empty) { clearOut(); return; }
     last = {p, res: compute(p, 0), pending: state.n > 0};
     renderResults(); renderFigs(); renderContrib();
     if (!drag) { renderAlloc(); renderCases(); }
     scheduleMC();
   } catch(err) {
-    $('rowErr').textContent = '計算できなかった：' + err.message;
+    $('rowErr').textContent = T('計算できなかった：{0}', err.message);
   }
 }
 function scheduleMC(){
@@ -470,38 +472,38 @@ function redrawBlocks(){
 }
 
 const ppmText = (p, n) => p === null || p === undefined ? '—'
-  : p === 0 ? (n ? `0（${n.toLocaleString('ja-JP')}回中）` : '0')
-  : p < 1 ? '1 ppm未満' : `${Math.round(p).toLocaleString('ja-JP')} ppm`;
+  : p === 0 ? (n ? T('0（{0}回中）', numL(n)) : '0')
+  : p < 1 ? T('1 ppm未満') : `${numL(Math.round(p))} ppm`;
 const VERDICT = {
-  ok: '合格：全部品が公差内なら、ワーストケースでも規格内',
-  warn: '条件付き：統計では規格内。ワーストケースでは規格外、または公差外れの部品を含む',
-  ng: '不合格：統計でも規格外'
+  ok: T('合格：全部品が公差内なら、ワーストケースでも規格内'),
+  warn: T('条件付き：統計では規格内。ワーストケースでは規格外、または公差外れの部品を含む'),
+  ng: T('不合格：統計でも規格外')
 };
 function renderResults(){
   const outs = last.res.outs, names = outNames(), pend = last.pending;
-  const PEND = '<span class="pending">計算中…</span>';
+  const PEND = `<span class="pending">${T('計算中…')}</span>`;
   const col = f => outs.map(f).map(v => `<td>${v}</td>`).join('');
-  const rng = (a, b) => `${fmt(a)} 〜 ${fmt(b)}`;
+  const rng = (a, b) => T('{0} 〜 {1}', fmt(a), fmt(b));
   const rows = [
-    ['基準値 / 中心値', o => `${fmt(o.nom)} / ${fmt(o.center)}`],
-    ['ワーストケース', o => `${rng(o.wcMin, o.wcMax)}<span class="sub">（±${fmt(o.wcHalf)}）</span>`, 'big'],
-    ['統計 ±3σ', o => `${rng(o.stMin, o.stMax)}<span class="sub">（平均${fmt(o.mean)}、σ ${o.sd.toFixed(4)}）</span>`, 'big'],
-    ['出力のCpk（正規近似）', o => fmtCpk(o.cpk)],
-    ['補正RSS ×1.5', o => rng(o.bdMin, o.bdMax)],
-    ['モンテカルロ99.73%', o => pend ? PEND : o.mc ? `${rng(o.mc.lo, o.mc.hi)}<span class="sub">（σ ${o.mc.sd.toFixed(4)}）</span>` : '—', 'big'],
-    ['規格外れ率MC / 正規近似', o => `${pend ? PEND : o.mc ? ppmText(o.mc.ppm, o.mc.ppm === 0 ? o.mc.n : 0) : '—'}<span class="sub"> / ${ppmText(o.ppmNormal)}</span>`]
+    [T('基準値 / 中心値'), o => `${fmt(o.nom)} / ${fmt(o.center)}`],
+    [T('ワーストケース'), o => `${rng(o.wcMin, o.wcMax)}<span class="sub">${T('（±{0}）', fmt(o.wcHalf))}</span>`, 'big'],
+    [T('統計 ±3σ'), o => `${rng(o.stMin, o.stMax)}<span class="sub">${T('（平均{0}、σ {1}）', fmt(o.mean), o.sd.toFixed(4))}</span>`, 'big'],
+    [T('出力のCpk（正規近似）'), o => fmtCpk(o.cpk)],
+    [T('補正RSS ×1.5'), o => rng(o.bdMin, o.bdMax)],
+    [T('モンテカルロ99.73%'), o => pend ? PEND : o.mc ? `${rng(o.mc.lo, o.mc.hi)}<span class="sub">${T('（σ {0}）', o.mc.sd.toFixed(4))}</span>` : '—', 'big'],
+    [T('規格外れ率MC / 正規近似'), o => `${pend ? PEND : o.mc ? ppmText(o.mc.ppm, o.mc.ppm === 0 ? o.mc.n : 0) : '—'}<span class="sub"> / ${ppmText(o.ppmNormal)}</span>`]
   ];
   let h = `<table class="res"><thead><tr><th class="k"></th>${names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>`;
   h += rows.map(([k, f, cls]) => `<tr${cls ? ` class="${cls}"` : ''}><td class="k">${k}</td>${col(f)}</tr>`).join('');
   h += '</tbody></table>';
   outs.forEach((o, i) => {
-    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + '　' : ''}${VERDICT[o.verdict]}${pend ? '<span class="pending">（モンテカルロの結果で変わることがある）</span>' : ''}</div>`;
+    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + T('　') : ''}${VERDICT[o.verdict]}${pend ? `<span class="pending">${T('（モンテカルロの結果で変わることがある）')}</span>` : ''}</div>`;
   });
   const src = last.p.mode === '1d' ? last.p.items : last.p.vecs;
-  const ws = (outs[0].warns || []).map((w, k) => w ? `${esc(src[k].name)}：${w === 'meas' ? '実測の平均±3σが公差域からはみ出す' : 'Cpkが1未満'}` : null).filter(Boolean);
-  if (ws.length) h += `<div class="warnbox">公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。<br>${ws.join('<br>')}</div>`;
+  const ws = (outs[0].warns || []).map((w, k) => w ? T('{0}：{1}', esc(src[k].name), w === 'meas' ? T('実測の平均±3σが公差域からはみ出す') : T('Cpkが1未満')) : null).filter(Boolean);
+  if (ws.length) h += `<div class="warnbox">${T('公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。')}<br>${ws.join('<br>')}</div>`;
   const nonNormal = !pend && outs.some(o => o.mc && o.ppmNormal !== null && o.mc.ppm !== null && Math.abs(o.mc.ppm - o.ppmNormal) > Math.max(50, 0.3 * o.ppmNormal));
-  if (nonNormal) h += `<p class="note">モンテカルロと正規近似の規格外れ率が大きく違う。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れている。モンテカルロの値を優先して判断する。</p>`;
+  if (nonNormal) h += `<p class="note">${T('モンテカルロと正規近似の規格外れ率が大きく違う。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れている。モンテカルロの値を優先して判断する。')}</p>`;
   $('resBox').innerHTML = h;
 }
 
@@ -511,28 +513,28 @@ function contribRow(label, sub, b1, b2, pct, drg){
     <span class="bars"><span class="bar" style="width:${w(b1)}"></span>${b2 === null ? '' : `<span class="bar b2" style="width:${w(b2)}"></span>`}</span>
     <span class="num">${pct}</span></div>`;
 }
-const pctT = v => `${(v * 100).toFixed(1)}%`;
+const pctT = v => T('{0}%', (v * 100).toFixed(1));
 function renderContrib(){
   const r = last.res, names = outNames();
   if (last.p.mode === '1d') {
     const items = last.p.items, o = r.outs[0];
-    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>統計（分散の割合）</span><span><i style="background:var(--bar2)"></i>ワーストケース（|係数|×半幅 の割合）</span>`;
+    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>${T('統計（分散の割合）')}</span><span><i style="background:var(--bar2)"></i>${T('ワーストケース（|係数|×半幅 の割合）')}</span>`;
     const mx = Math.max(...o.contrib.map(c => Math.max(c.var, c.wc)), 1e-9);
     $('contrib').innerHTML = items.map((it, k) => {
       const c = o.contrib[k];
-      const sub = `${TYPE_NAME[it.type]}　±${fmtT(c.h)}${Math.abs(c.a) !== 1 ? `　係数${fmtT(c.a)}` : ''}`;
+      const sub = `${TYPE_NAME[it.type]}${T('　')}±${fmtT(c.h)}${Math.abs(c.a) !== 1 ? T('　係数{0}', fmtT(c.a)) : ''}`;
       const dr = it.type === 'float' ? '' : ` data-drag="tol" data-i="${it.idx}"`;
       return contribRow(it.name, sub, c.var / mx, c.wc / mx, pctT(c.var), dr);
     }).join('');
   } else {
-    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>${esc(names[0])}（分散の割合）</span><span><i style="background:var(--bar2)"></i>${esc(names[1])}（分散の割合）</span>`;
+    $('legend').innerHTML = `<span><i style="background:var(--accent)"></i>${T('{0}（分散の割合）', esc(names[0]))}</span><span><i style="background:var(--bar2)"></i>${T('{0}（分散の割合）', esc(names[1]))}</span>`;
     const c0 = r.outs[0].contrib, c1 = r.outs[1].contrib;
     const mx = Math.max(...c0.map(c => c.var), ...c1.map(c => c.var), 1e-9);
     let h = '';
     last.p.vecs.forEach((v, i) => {
-      [['l', '長さ', 'mm'], ['a', '角度', '°']].forEach(([p, t, u], j) => {
+      [['l', T('長さ'), 'mm'], ['a', T('角度'), '°']].forEach(([p, t, u], j) => {
         const k = 2 * i + j;
-        const sub = `±${fmtT(c0[k].h)}${u}　感度${fmtT(c0[k].a)} / ${fmtT(c1[k].a)}`;
+        const sub = (u === 'mm' ? T('±{0}mm', fmtT(c0[k].h)) : `±${fmtT(c0[k].h)}${u}`) + T('　感度{0} / {1}', fmtT(c0[k].a), fmtT(c1[k].a));
         h += contribRow(`${v.name} ${t}`, sub, c0[k].var / mx, c1[k].var / mx, `${pctT(c0[k].var)} / ${pctT(c1[k].var)}`, ` data-drag="tol2" data-i="${v.idx}" data-p="${p}"`);
       });
     });
@@ -562,7 +564,7 @@ const tolText = it => {
   if (it.type === 'dim') return Math.abs(it.up + it.lo) < 1e-12 ? `±${fmtT(it.up)}` : `${sgn(it.up)}/${sgn(it.lo)}`;
   if (it.type === 'prof') return `t${fmtT(it.t)}`;
   if (it.type === 'pos') return `φ${fmtT(it.t)}${it.mmc ? 'Ⓜ' : ''}`;
-  return '遊び';
+  return T('遊び');
 };
 function axisTicks(lo, hi, X, y, n){
   const step = niceStep((hi - lo) / n), d = decOf(step);
@@ -576,7 +578,7 @@ function axisTicks(lo, hi, X, y, n){
 function specLines(smin, smax, X, yTop, yBot, labelY, key, o){
   let g = '', hit = '';
   const hasMin = isNum(smin), hasMax = isNum(smax);
-  [[smin, '下限', 'min'], [smax, '上限', 'max']].forEach(([v, t, side]) => {
+  [[smin, T('下限'), 'min'], [smax, T('上限'), 'max']].forEach(([v, t, side]) => {
     if (!isNum(v)) return;
     g += `<line x1="${X(v)}" y1="${yTop}" x2="${X(v)}" y2="${yBot}" style="stroke:var(--ok)" stroke-dasharray="5 3" stroke-width="1.4"/>`;
     g += `<text x="${X(v)}" y="${labelY}" text-anchor="middle" font-size="11" style="fill:var(--ok)">${t} ${fmt(v)}</text>`;
@@ -630,23 +632,23 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
   }
   g += `<line x1="${L}" y1="${curveTop + curveH}" x2="${W - R}" y2="${curveTop + curveH}" style="stroke:var(--line)"/>`;
   g += `<text x="${L - 8}" y="${curveTop + 12}" text-anchor="end" font-size="11" style="fill:var(--s4)">${r.mc ? 'MC' : ''}</text>`;
-  g += `<text x="${L - 8}" y="${curveTop + 28}" text-anchor="end" font-size="11" style="fill:var(--accent)">${narrow ? '正規' : '正規近似'}</text>`;
+  g += `<text x="${L - 8}" y="${curveTop + 28}" text-anchor="end" font-size="11" style="fill:var(--accent)">${narrow ? T('正規') : T('正規近似')}</text>`;
   const bar = (y, mn, mx, label, c) =>
     `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" style="fill:var(--ink2)">${label}</text>
      <line x1="${X(mn)}" y1="${y}" x2="${X(mx)}" y2="${y}" style="stroke:var(--${c})" stroke-width="6" stroke-linecap="round"/>
      <text x="${X(mn)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mn)}</text>
      <text x="${X(mx)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
-  if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : 'モンテカルロ', 'pur');
-  g += bar(y2, r.stMin, r.stMax, narrow ? '統計' : '統計 ±3σ', 'acc');
-  g += bar(y3, r.wcMin, r.wcMax, narrow ? 'WC' : 'ワーストケース', 'warn');
+  if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : T('モンテカルロ'), 'pur');
+  g += bar(y2, r.stMin, r.stMax, narrow ? T('統計') : T('統計 ±3σ'), 'acc');
+  g += bar(y3, r.wcMin, r.wcMax, narrow ? 'WC' : T('ワーストケース'), 'warn');
   g += `<line x1="${X(r.mean)}" y1="${curveTop}" x2="${X(r.mean)}" y2="${y3 + 10}" style="stroke:var(--ink)" stroke-width="1"/>`;
   if (Math.abs(r.mean - r.center) > (hi - lo) * 1e-3) {
     g += `<line x1="${X(r.center)}" y1="${curveTop}" x2="${X(r.center)}" y2="${y3 + 10}" style="stroke:var(--ink2)" stroke-dasharray="2 3"/>`;
-    g += `<text x="${X(r.center)}" y="${curveTop + curveH - 4}" text-anchor="middle" font-size="10" style="fill:var(--ink2)">公差中心</text>`;
+    g += `<text x="${X(r.center)}" y="${curveTop + curveH - 4}" text-anchor="middle" font-size="10" style="fill:var(--ink2)">${T('公差中心')}</text>`;
   }
   const sl = specLines(smin, smax, X, curveTop - 6, y3 + 10, curveTop - 11, key, o);
   g += sl.g + axisTicks(lo, hi, X, yAxis, narrow ? 5 : 7);
-  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="出力の分布と規格">${g}${sl.hit}</svg>`;
+  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('出力の分布と規格')}">${g}${sl.hit}</svg>`;
 }
 
 function drawBlocks(items, r, W){
@@ -674,16 +676,16 @@ function drawBlocks(items, r, W){
   FIG.blocks = {list, p: scP, n: scN, midY: (yP + bh + yN) / 2, L, yP, yN, bh, endP, endN};
   const gx0 = Math.min(endP, endN), gx1 = Math.max(endP, endN);
   let g = '', hits = '', handles = '';
-  g += `<text x="${L}" y="${yTitle}" font-size="11.5" style="fill:var(--accent)">すき間を広げる側（＋）</text>`;
-  g += `<text x="${L}" y="${yN - 8}" font-size="11.5" style="fill:var(--warn)">すき間を狭める側（−）</text>`;
-  if (!pos.length) g += `<rect x="${L}" y="${yP}" width="${spanP}" height="${bh}" rx="5" fill="none" style="stroke:var(--accent)" stroke-dasharray="5 4"/><text x="${L + spanP / 2}" y="${yP + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">＋側の寸法をここに置く</text>`;
-  if (!neg.length) g += `<rect x="${L}" y="${yN}" width="${spanN}" height="${bh}" rx="5" fill="none" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${L + spanN / 2}" y="${yN + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">−側の寸法をここに置く</text>`;
+  g += `<text x="${L}" y="${yTitle}" font-size="11.5" style="fill:var(--accent)">${T('すき間を広げる側（＋）')}</text>`;
+  g += `<text x="${L}" y="${yN - 8}" font-size="11.5" style="fill:var(--warn)">${T('すき間を狭める側（−）')}</text>`;
+  if (!pos.length) g += `<rect x="${L}" y="${yP}" width="${spanP}" height="${bh}" rx="5" fill="none" style="stroke:var(--accent)" stroke-dasharray="5 4"/><text x="${L + spanP / 2}" y="${yP + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">${T('＋側の寸法をここに置く')}</text>`;
+  if (!neg.length) g += `<rect x="${L}" y="${yN}" width="${spanN}" height="${bh}" rx="5" fill="none" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${L + spanN / 2}" y="${yN + bh / 2 + 4}" text-anchor="middle" font-size="12" style="fill:var(--ink2)">${T('−側の寸法をここに置く')}</text>`;
   const gc = r.nom < 0 ? 'ng' : 'ok', gy = endN <= endP ? yN : yP;
   g += `<line x1="${gx1}" y1="${yP}" x2="${gx1}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
   g += `<line x1="${gx0}" y1="${yP}" x2="${gx0}" y2="${yN + bh}" style="stroke:var(--${gc})" stroke-dasharray="4 3"/>`;
   g += `<rect x="${gx0}" y="${gy}" width="${Math.max(2, gx1 - gx0)}" height="${bh}" style="fill:var(--${gc})" opacity="0.14"/>`;
   const gcx = (gx0 + gx1) / 2;
-  g += `<text x="${gcx}" y="${gy + 16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--${gc})">${r.nom < 0 ? '干渉' : 'すき間'}</text>`;
+  g += `<text x="${gcx}" y="${gy + 16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--${gc})">${r.nom < 0 ? T('干渉') : T('すき間')}</text>`;
   g += `<text x="${gcx}" y="${gy + 31}" text-anchor="middle" font-size="11.5" style="fill:var(--${gc})">${fmt(r.nom)}</text>`;
   g += `<line x1="${L}" y1="${yP - 4}" x2="${L}" y2="${yN + bh + 4}" style="stroke:var(--ink2)" stroke-width="1.2"/>`;
   const maxE = Math.max(...dims.map(it => Math.abs(it.coef) * (it.up - it.lo) / 2), 1e-12);
@@ -723,7 +725,7 @@ function drawBlocks(items, r, W){
   FIG.blk = {lo, hi, x0: ax0, x1: ax1};
   const X = v => ax0 + (v - lo) / (hi - lo) * (ax1 - ax0);
   g += `<rect x="${L}" y="${yG}" width="${W - L - R}" height="1" style="fill:var(--line)"/>`;
-  g += `<text x="${L}" y="${yG + 16}" font-size="12" font-weight="600" style="fill:var(--ink)">すき間の内訳（ワーストケースの積み上げ）</text>`;
+  g += `<text x="${L}" y="${yG + 16}" font-size="12" font-weight="600" style="fill:var(--ink)">${T('すき間の内訳（ワーストケースの積み上げ）')}</text>`;
   const rowH = 18, yr0 = yG + 46, ce = r.center;
   let cum = 0;
   items.forEach((it, k) => {
@@ -748,16 +750,16 @@ function drawBlocks(items, r, W){
      <text x="${Math.max(ax0 + 14, X(mn))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mn)}</text>
      <text x="${Math.min(ax1 - 14, X(mx))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
   ys += 16;
-  g += sbar(ys, r.wcMin, r.wcMax, 'ワーストケース', 'warn'); ys += rowH + 8;
-  g += sbar(ys, r.stMin, r.stMax, '統計 ±3σ', 'acc'); ys += rowH + 8;
-  if (r.mc) { g += sbar(ys, r.mc.lo, r.mc.hi, 'モンテカルロ', 'pur'); ys += rowH + 8; }
+  g += sbar(ys, r.wcMin, r.wcMax, T('ワーストケース'), 'warn'); ys += rowH + 8;
+  g += sbar(ys, r.stMin, r.stMax, T('統計 ±3σ'), 'acc'); ys += rowH + 8;
+  if (r.mc) { g += sbar(ys, r.mc.lo, r.mc.hi, T('モンテカルロ'), 'pur'); ys += rowH + 8; }
   g += `<line x1="${X(ce)}" y1="${yr0 - 12}" x2="${X(ce)}" y2="${ys - 8}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>`;
   const sl = specLines(smin, smax, X, yr0 - 14, ys - 8, yG + 34, 'blk', 0);
   const yAxis = ys + 4;
   g += sl.g + axisTicks(lo, hi, X, yAxis, narrow ? 4 : 8);
-  if (geo.length) g += `<text x="${W - R}" y="${yN + bh + 16}" text-anchor="end" font-size="11" style="fill:var(--s4)">＋ 幾何公差・遊び${geo.length}項目（基準値0。内訳に表示）</text>`;
+  if (geo.length) g += `<text x="${W - R}" y="${yN + bh + 16}" text-anchor="end" font-size="11" style="fill:var(--s4)">${T('＋ 幾何公差・遊び{0}項目（基準値0。内訳に表示）', geo.length)}</text>`;
   const H = yAxis + 24;
-  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="積み上げブロック図">${g}${hits}${handles}${sl.hit}</svg>`;
+  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('積み上げブロック図')}">${g}${hits}${handles}${sl.hit}</svg>`;
 }
 
 function drawVec(vecs, d, W = 640, frz = null){
@@ -779,15 +781,15 @@ function drawVec(vecs, d, W = 640, frz = null){
   FIG.vec = {...mp, W, H, pw, ph, pts};
   const X = x => pw / 2 + (x - mp.cx) * mp.s, Y = y => ph / 2 - (y - mp.cy) * mp.s;
   let g = arrowDefs(['acc', 'ok', 'warn']);
-  g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--ink2)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--ink2)">原点</text>`;
+  g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--ink2)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--ink2)">${T('原点')}</text>`;
   const f = (d.phi || 0) * Math.PI / 180, al = Math.min(W, H) * 0.16;
-  const ax = [[Math.cos(f), Math.sin(f), d.names[0] || '出力1', 'ok'], [-Math.sin(f), Math.cos(f), d.names[1] || '出力2', 'warn']];
+  const ax = [[Math.cos(f), Math.sin(f), d.names[0] || T('出力1'), 'ok'], [-Math.sin(f), Math.cos(f), d.names[1] || T('出力2'), 'warn']];
   ax.forEach(([ux, uy, t, c]) => {
     g += `<line x1="${X(tx)}" y1="${Y(ty)}" x2="${X(tx) + ux * al}" y2="${Y(ty) - uy * al}" style="stroke:var(--${c})" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah-${c})"/>`;
     g += `<text x="${X(tx) + ux * (al + 12)}" y="${Y(ty) - uy * (al + 12) + 4}" text-anchor="middle" font-size="11" style="fill:var(--${c})">${esc(t)}</text>`;
   });
   g += `<path d="M${X(tx) - 5},${Y(ty) - 5}L${X(tx) + 5},${Y(ty) + 5}M${X(tx) - 5},${Y(ty) + 5}L${X(tx) + 5},${Y(ty) - 5}" style="stroke:var(--ink)" stroke-width="1.6"/>`;
-  g += `<text x="${Math.max(X(tx) - 8, textW('目標点', 11) + 2)}" y="${Y(ty) - 8}" text-anchor="end" font-size="11" style="fill:var(--ink)">目標点</text>`;
+  g += `<text x="${Math.max(X(tx) - 8, textW(T('目標点'), 11) + 2)}" y="${Y(ty) - 8}" text-anchor="end" font-size="11" style="fill:var(--ink)">${T('目標点')}</text>`;
   vecs.forEach((v, i) => {
     const a = pts[i], b = pts[i + 1];
     g += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" style="stroke:var(--accent)" stroke-width="2.4" marker-end="url(#ah-acc)"/>`;
@@ -800,7 +802,7 @@ function drawVec(vecs, d, W = 640, frz = null){
   });
   g += drawInset(pts, d, wide ? W - iw - 6 : 6, wide ? (H - ih) / 2 : ph + 4, iw, ih, mp.s);
   vecs.forEach((v, i) => { const b = pts[i + 1]; g += `<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="15" fill="transparent" data-drag="tip" data-i="${v.idx}" data-k="${i}"/>`; });
-  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="ベクトル図">${g}</svg>`;
+  return `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('ベクトル図')}">${g}</svg>`;
 }
 function drawInset(pts, d, ox, oy, iw, ih, s0){
   const tx = d.tx || 0, ty = d.ty || 0, end = pts[pts.length - 1];
@@ -813,7 +815,7 @@ function drawInset(pts, d, ox, oy, iw, ih, s0){
   const P = (x, y) => [cx + (x - tx) * s, cy - (y - ty) * s];
   let g = `<rect x="${ox}" y="${oy}" width="${iw}" height="${ih}" rx="6" style="fill:var(--surface);stroke:var(--line)"/>`;
   const mag = s / s0;
-  g += `<text x="${ox + 8}" y="${oy + 15}" font-size="11" style="fill:var(--ink2)">目標点付近の拡大（約${mag >= 10 ? Math.round(mag).toLocaleString('ja-JP') : mag.toPrecision(2)}倍）</text>`;
+  g += `<text x="${ox + 8}" y="${oy + 15}" font-size="11" style="fill:var(--ink2)">${T('目標点付近の拡大（約{0}倍）', mag >= 10 ? numL(Math.round(mag)) : mag.toPrecision(2))}</text>`;
   const al = Math.min(iw, ih) * 0.4;
   [[ux, uy, 'ok', g1], [-uy, ux, 'warn', g2]].forEach(([ax, ay, c, val]) => {
     const [x0, y0] = P(tx, ty);
@@ -825,8 +827,8 @@ function drawInset(pts, d, ox, oy, iw, ih, s0){
   const [x0, y0] = P(tx, ty), [ex, ey] = P(end.x, end.y);
   g += `<path d="M${x0 - 4},${y0 - 4}L${x0 + 4},${y0 + 4}M${x0 - 4},${y0 + 4}L${x0 + 4},${y0 - 4}" style="stroke:var(--ink)" stroke-width="1.5"/>`;
   g += `<circle cx="${ex}" cy="${ey}" r="3.5" style="fill:var(--accent)"/>`;
-  g += `<text x="${ox + 8}" y="${oy + ih - 22}" font-size="11.5" font-weight="600" style="fill:var(--ok)">${esc(d.names[0] || '出力1')} ${fmt(g1)}</text>`;
-  g += `<text x="${ox + 8}" y="${oy + ih - 7}" font-size="11.5" font-weight="600" style="fill:var(--warn)">${esc(d.names[1] || '出力2')} ${fmt(g2)}</text>`;
+  g += `<text x="${ox + 8}" y="${oy + ih - 22}" font-size="11.5" font-weight="600" style="fill:var(--ok)">${esc(d.names[0] || T('出力1'))} ${fmt(g1)}</text>`;
+  g += `<text x="${ox + 8}" y="${oy + ih - 7}" font-size="11.5" font-weight="600" style="fill:var(--warn)">${esc(d.names[1] || T('出力2'))} ${fmt(g2)}</text>`;
   return g;
 }
 
@@ -982,7 +984,7 @@ let lastAlloc = null;
 const floor3 = x => Math.floor(x * 1000 + 1e-9) / 1000;
 function allocLabel(p, v){
   if (p.mode === '1d') return p.items[v.i].name;
-  return `${p.vecs[v.i].name} ${v.part === 'l' ? '長さ' : '角度'}`;
+  return `${p.vecs[v.i].name} ${v.part === 'l' ? T('長さ') : T('角度')}`;
 }
 function allocTol(p, v, k = 1){
   if (p.mode === '1d') {
@@ -999,37 +1001,40 @@ function renderAlloc(){
   const target = state.alloc.type === 'wc' ? {type: 'wc'} : {type: 'cpk', cpk: state.alloc.cpk > 0 ? state.alloc.cpk : 1.33};
   const data = p.mode === '1d' ? {items: p.items, spec: p.spec} : {vecs: p.vecs, phi: p.opt.phi, tx: p.opt.tx, ty: p.opt.ty, spec: p.spec};
   let a;
-  try { a = allocate(p.mode, data, target); } catch(err) { $('allocBox').innerHTML = `<p class="err">計算できなかった：${esc(err.message)}</p>`; return; }
+  try { a = allocate(p.mode, data, target); } catch(err) { $('allocBox').innerHTML = `<p class="err">${T('計算できなかった：{0}', esc(err.message))}</p>`; return; }
   lastAlloc = {a, p, target};
-  if (!a.hasSpec) { $('allocBox').innerHTML = '<p class="note">規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。</p>'; return; }
-  const tName = target.type === 'wc' ? 'ワーストケースで規格内' : `出力のCpk ≥ ${fmtT(target.cpk)}`;
+  if (!a.hasSpec) { $('allocBox').innerHTML = `<p class="note">${T('規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。')}</p>`; return; }
+  const tName = target.type === 'wc' ? T('ワーストケースで規格内') : T('出力のCpk ≥ {0}', fmtT(target.cpk));
   let h = '';
   const st = a.base.map((r, k) => {
     const sp = p.spec[k] || {};
     if (!isNum(sp.min) && !isNum(sp.max)) return null;
-    return `${names.length > 1 ? esc(names[k]) + '：' : ''}Cpk ${fmtCpk(r.cpk)}、ワーストケース${fmt(r.wcMin)} 〜 ${fmt(r.wcMax)}（規格${isNum(sp.min) ? fmt(sp.min) : '—'} 〜 ${isNum(sp.max) ? fmt(sp.max) : '—'}）`;
+    return (names.length > 1 ? T('{0}：', esc(names[k])) : '') + T('Cpk {0}、ワーストケース{1} 〜 {2}（規格{3} 〜 {4}）', fmtCpk(r.cpk), fmt(r.wcMin), fmt(r.wcMax), isNum(sp.min) ? fmt(sp.min) : '—', isNum(sp.max) ? fmt(sp.max) : '—');
   }).filter(Boolean);
-  h += `<p class="alloc-s">現状：${st.join('<br>')}</p>`;
-  h += `<p class="alloc-s"><b>${a.met ? '現状で目標（' + tName + '）を満たしている。' : '現状では目標（' + tName + '）を満たしていない。'}</b></p>`;
+  h += `<p class="alloc-s">${T('現状：{0}', st.join('<br>'))}</p>`;
+  h += `<p class="alloc-s"><b>${a.met ? T('現状で目標（{0}）を満たしている。', tName) : T('現状では目標（{0}）を満たしていない。', tName)}</b></p>`;
   const u = a.uniform;
-  if (!a.vars.length) h += '<p class="alloc-s">調整できる項目がない（実測分布と組付けの遊びは対象外）。</p>';
-  else if (u.k === null) h += '<p class="alloc-s"><b>案A</b>：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。</p>';
+  if (!a.vars.length) h += `<p class="alloc-s">${T('調整できる項目がない（実測分布と組付けの遊びは対象外）。')}</p>`;
+  else if (u.k === null) h += `<p class="alloc-s"><b>${T('案A')}</b>${T('：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。')}</p>`;
   else {
     const pct = Math.round((u.k - 1) * 100);
-    const msg = u.cap ? '全項目の公差を10倍以上に広げても成立する。'
-      : u.k >= 1 ? `全項目の公差を <b>×${u.k.toFixed(3)}</b>（${pct >= 0 ? '+' : ''}${pct}%）まで広げても成立する。`
-      : `全項目の公差を <b>×${u.k.toFixed(3)}</b>（${pct}%）に縮めれば成立する。`;
-    h += `<p class="alloc-s"><b>案A　全項目を同じ倍率で変える</b>：${msg}${u.cap ? '' : ' <button class="sm" data-apply="u">この案を反映</button>'}</p>`;
-    if (!u.cap) h += `<details class="note"><summary>変更後の公差</summary><p class="note">${a.vars.map(v => `${esc(allocLabel(p, v))}：${allocTol(p, v)} → ${allocTol(p, v, u.k)}`).join('<br>')}</p></details>`;
+    const msg = u.cap ? T('全項目の公差を10倍以上に広げても成立する。')
+      : u.k >= 1 ? T('全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立する。', u.k.toFixed(3), (pct >= 0 ? '+' : '') + pct)
+      : T('全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立する。', u.k.toFixed(3), pct);
+    h += `<p class="alloc-s"><b>${T('案A　全項目を同じ倍率で変える')}</b>${T('：')}${msg}${u.cap ? '' : ` <button class="sm" data-apply="u">${T('この案を反映')}</button>`}</p>`;
+    if (!u.cap) {
+      const chg = a.vars.map(v => T('{0}：{1} → {2}', esc(allocLabel(p, v)), allocTol(p, v), allocTol(p, v, u.k))).join('<br>');
+      h += `<details class="note"><summary>${T('変更後の公差')}</summary><p class="note">${chg}</p></details>`;
+    }
   }
   if (a.vars.length) {
     const rows = a.single.map((s, n) => ({s, n})).sort((x, y) => (y.s.k ?? -1) - (x.s.k ?? -1));
-    h += `<p class="alloc-s"><b>案B　1項目だけ変える</b>（効きやすい順）</p><div class="scroll"><table class="tb"><thead><tr><th class="l">項目</th><th>現在</th><th>必要（上限）</th><th>倍率</th><th></th></tr></thead><tbody>`;
+    h += `<p class="alloc-s"><b>${T('案B　1項目だけ変える')}</b>${T('（効きやすい順）')}</p><div class="scroll"><table class="tb"><thead><tr><th class="l">${T('項目')}</th><th>${T('現在')}</th><th>${T('必要（上限）')}</th><th>${T('倍率')}</th><th></th></tr></thead><tbody>`;
     h += rows.map(({s, n}) => {
       const v = a.vars[n];
-      const need = s.k === null ? 'この項目だけでは不可' : s.cap ? '10倍以上でも可' : allocTol(p, v, s.k);
+      const need = s.k === null ? T('この項目だけでは不可') : s.cap ? T('10倍以上でも可') : allocTol(p, v, s.k);
       const kk = s.k === null ? '—' : s.cap ? '≥10' : '×' + s.k.toFixed(3);
-      const btn = s.k !== null && !s.cap ? `<button class="sm" data-apply="s${n}">反映</button>` : '';
+      const btn = s.k !== null && !s.cap ? `<button class="sm" data-apply="s${n}">${T('反映')}</button>` : '';
       return `<tr><td class="l">${esc(allocLabel(p, v))}</td><td>${allocTol(p, v)}</td><td>${need}</td><td>${kk}</td><td>${btn}</td></tr>`;
     }).join('');
     h += '</tbody></table></div>';
@@ -1037,13 +1042,13 @@ function renderAlloc(){
   if (target.type === 'cpk') a.center.forEach((c, k) => {
     if (c === null) return;
     const sp = p.spec[k], half = (sp.max - sp.min) / 2;
-    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? esc(names[k]) + '：' : ''}平均が規格の中心から${fmt(-c)}ずれている。基準寸法などで${c > 0 ? '+' : ''}${fmt(c)}寄せると中心に来て、必要な公差は緩くなる。</p>`;
+    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? T('{0}：', esc(names[k])) : ''}${T('平均が規格の中心から{0}ずれている。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなる。', fmt(-c), (c > 0 ? '+' : '') + fmt(c))}</p>`;
   });
   if (p.mode === '1d') {
     const ex = p.items.filter(it => it.dist === 'meas' || it.type === 'float').map(it => esc(it.name));
-    if (ex.length) h += `<p class="note">対象外（固定として計算）：${ex.join('、')}</p>`;
+    if (ex.length) h += `<p class="note">${T('対象外（固定として計算）：{0}', ex.join(T('、')))}</p>`;
   }
-  h += `<p class="note">逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。</p>`;
+  h += `<p class="note">${T('逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。')}</p>`;
   $('allocBox').innerHTML = h;
 }
 $('allocBox').addEventListener('click', e => {
@@ -1062,7 +1067,7 @@ $('allocBox').addEventListener('click', e => {
     }
   }
   commit(); save(); renderInputs(); calc();
-  notice('逆算の結果を公差に反映した。「元に戻す」で戻せる。');
+  notice(T('逆算の結果を公差に反映した。「元に戻す」で戻せる。'));
 });
 
 const caseCache = new Map();
@@ -1084,30 +1089,30 @@ function caseResult(mode, data){
   return {p, res, pending: false};
 }
 function renderCases(){
-  const list = [{name: '現在の入力', cur: true, mode: state.mode, data: state.mode === '1d' ? state.d1 : state.d2}, ...cases.map((c, i) => ({...c, i}))];
-  let h = `<div class="scroll"><table class="tb wide"><thead><tr><th class="l">ケース</th><th class="l">出力</th><th>ワーストケース</th><th>統計 ±3σ</th><th>Cpk</th><th>規格外れ率<br>MC / 正規</th><th>判定</th><th></th></tr></thead><tbody>`;
+  const list = [{name: T('現在の入力'), cur: true, mode: state.mode, data: state.mode === '1d' ? state.d1 : state.d2}, ...cases.map((c, i) => ({...c, i}))];
+  let h = `<div class="scroll"><table class="tb wide"><thead><tr><th class="l">${T('ケース')}</th><th class="l">${T('出力')}</th><th>${T('ワーストケース')}</th><th>${T('統計 ±3σ')}</th><th>Cpk</th><th>${T('規格外れ率<br>MC / 正規')}</th><th>${T('判定')}</th><th></th></tr></thead><tbody>`;
   for (const c of list) {
     let rr;
     if (c.cur) rr = last ? {p: last.p, res: last.res, pending: last.pending} : null;
     else rr = caseResult(c.mode, c.data);
-    const ops = c.cur ? '' : `<button class="sm" data-cload="${c.i}">呼び出す</button> <button class="sm" data-cdel="${c.i}">削除</button>`;
-    const title = `${esc(c.name)}<br><span class="sub" style="color:var(--ink2);font-size:11px">${c.mode === '1d' ? '1次元' : '2次元'}</span>`;
-    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">計算できる項目がない</td><td>${ops}</td></tr>`; continue; }
+    const ops = c.cur ? '' : `<button class="sm" data-cload="${c.i}">${T('呼び出す')}</button> <button class="sm" data-cdel="${c.i}">${T('削除')}</button>`;
+    const title = `${esc(c.name)}<br><span class="sub" style="color:var(--ink2);font-size:11px">${c.mode === '1d' ? T('1次元') : T('2次元')}</span>`;
+    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">${T('計算できる項目がない')}</td><td>${ops}</td></tr>`; continue; }
     const outs = rr.res.outs, nm = outNames(c.mode, c.mode === '2d' ? c.data : state.d2);
     outs.forEach((o, k) => {
       const mc = rr.pending ? '…' : o.mc ? ppmText(o.mc.ppm) : '—';
-      const v = o.verdict ? `<span class="v-${o.verdict}">${{ok:'合格', warn:'条件付き', ng:'不合格'}[o.verdict]}</span>` : '—';
+      const v = o.verdict ? `<span class="v-${o.verdict}">${{ok:T('合格'), warn:T('条件付き'), ng:T('不合格')}[o.verdict]}</span>` : '—';
       h += `<tr${c.cur ? ' class="cur"' : ''}>${k === 0 ? `<td class="l" rowspan="${outs.length}">${title}</td>` : ''}<td class="l">${esc(nm[k])}</td>
-        <td>${fmt(o.wcMin)} 〜 ${fmt(o.wcMax)}</td><td>${fmt(o.stMin)} 〜 ${fmt(o.stMax)}</td><td>${fmtCpk(o.cpk)}</td>
+        <td>${T('{0} 〜 {1}', fmt(o.wcMin), fmt(o.wcMax))}</td><td>${T('{0} 〜 {1}', fmt(o.stMin), fmt(o.stMax))}</td><td>${fmtCpk(o.cpk)}</td>
         <td>${mc} / ${ppmText(o.ppmNormal)}</td><td>${v}</td>${k === 0 ? `<td rowspan="${outs.length}">${ops}</td>` : ''}</tr>`;
     });
   }
   h += '</tbody></table></div>';
-  if (!cases.length) h += '<p class="note">対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。</p>';
+  if (!cases.length) h += `<p class="note">${T('対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。')}</p>`;
   $('casesBox').innerHTML = h;
 }
 $('caseSave').onclick = () => {
-  const name = $('caseName').value.trim() || `ケース${cases.length + 1}`;
+  const name = $('caseName').value.trim() || T('ケース{0}', cases.length + 1);
   cases.push({name, saved: new Date().toISOString(), mode: state.mode, data: clone(state.mode === '1d' ? state.d1 : state.d2)});
   saveCases(); $('caseName').value = ''; renderCases();
 };
@@ -1117,10 +1122,10 @@ $('casesBox').addEventListener('click', e => {
     const c = cases[+ld.dataset.cload];
     state.mode = c.mode; state[c.mode === '1d' ? 'd1' : 'd2'] = clone(c.data); sel = null;
     commit(); save(); renderInputs(); calc();
-    notice(`「${c.name}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。`);
+    notice(T('「{0}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。', c.name));
   } else if (dl) {
     const c = cases[+dl.dataset.cdel];
-    if (confirm(`ケース「${c.name}」を削除しますか？（元に戻せない）`)) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
+    if (confirm(T('ケース「{0}」を削除しますか？（元に戻せない）', c.name))) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
   }
 });
 
@@ -1147,8 +1152,8 @@ async function loadFromHash(){
     if (commitTimer) commit();
     state = s.state; sel = null;
     commit(); save(); renderInputs(); calc();
-    notice('共有URLの内容を読み込んだ。読み込む前の入力には「元に戻す」で戻れる。' + (s.dropped ? `（読めない項目${s.dropped}件を外した）` : ''));
-  } catch(e) { notice('共有URLを読み込めなかった（URLが途中で切れている可能性がある）。'); }
+    notice(T('共有URLの内容を読み込んだ。読み込む前の入力には「元に戻す」で戻れる。') + (s.dropped ? T('（読めない項目{0}件を外した）', s.dropped) : ''));
+  } catch(e) { notice(T('共有URLを読み込めなかった（URLが途中で切れている可能性がある）。')); }
   history.replaceState(null, '', location.pathname + location.search);
 }
 $('share').onclick = async () => {
@@ -1157,9 +1162,9 @@ $('share').onclick = async () => {
   $('sharePanel').hidden = false; $('shareUrl').select();
 };
 $('shareCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = 'コピーした'; }
-  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = 'コピーした'; } catch(_) { $('shareCopy').textContent = '手動でコピー'; } }
-  setTimeout(() => $('shareCopy').textContent = 'コピー', 2000);
+  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = T('コピーした'); }
+  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = T('コピーした'); } catch(_) { $('shareCopy').textContent = T('手動でコピー'); } }
+  setTimeout(() => $('shareCopy').textContent = T('コピー'), 2000);
 };
 $('shareClose').onclick = () => { $('sharePanel').hidden = true; };
 addEventListener('hashchange', loadFromHash);
@@ -1167,43 +1172,44 @@ addEventListener('hashchange', loadFromHash);
 function nowText(){ const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function itemValueText(it){
   let s;
-  if (it.type === 'dim') s = `${fmtT(it.nom)}（${tolText(it)}）`;
+  if (it.type === 'dim') s = T('{0}（{1}）', fmtT(it.nom), tolText(it));
   else if (it.type === 'prof') s = `t ${fmtT(it.t)}`;
-  else if (it.type === 'pos') s = `φ${fmtT(it.t)}${it.mmc ? ` Ⓜ（サイズ${sgn(it.sup)}/${sgn(it.slo)}）` : ''}`;
-  else s = `穴${fmtT(it.hnom)} ${sgn(it.hup)}/${sgn(it.hlo)}、軸${fmtT(it.fnom)} ${sgn(it.fup)}/${sgn(it.flo)}`;
+  else if (it.type === 'pos') s = `φ${fmtT(it.t)}${it.mmc ? T(' Ⓜ（サイズ{0}/{1}）', sgn(it.sup), sgn(it.slo)) : ''}`;
+  else s = T('穴{0} {1}/{2}、軸{3} {4}/{5}', fmtT(it.hnom), sgn(it.hup), sgn(it.hlo), fmtT(it.fnom), sgn(it.fup), sgn(it.flo));
   return s;
 }
 function distText(o){
   let s = DIST_NAME[o.dist] || o.dist;
-  if (o.dist === 'cpk') s += `（Cpk ${fmtT(o.cpk)}${o.shift ? `、平均のずれ${fmtT(o.shift)}` : ''}）`;
-  if (o.dist === 'meas') s += `（平均${fmtT(o.mean)}、σ ${fmtT(o.sd)}）`;
+  if (o.dist === 'cpk') s += o.shift ? T('（Cpk {0}、平均のずれ{1}）', fmtT(o.cpk), fmtT(o.shift)) : T('（Cpk {0}）', fmtT(o.cpk));
+  if (o.dist === 'meas') s += T('（平均{0}、σ {1}）', fmtT(o.mean), fmtT(o.sd));
   return s;
 }
 function buildReport(){
-  if (!last) { $('report').innerHTML = '<p>計算できる入力がない。</p>'; return; }
+  if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がない。')}</p>`; return; }
   const p = last.p, names = outNames(), o0 = last.res.outs;
-  let h = `<h1>公差積み上げ計算 レポート</h1><p>作成：${nowText()}　計算の種類：${p.mode === '1d' ? '1次元' : '2次元ベクトルループ'}　モンテカルロ：${state.n ? state.n.toLocaleString('ja-JP') + '回（乱数の種1）' : '行わない'}</p>`;
-  h += '<h2>入力</h2><table class="tb"><thead><tr>';
+  let h = `<h1>${T('公差積み上げ計算 レポート')}</h1><p>${T('作成：{0}　計算の種類：{1}　モンテカルロ：{2}', nowText(), p.mode === '1d' ? T('1次元') : T('2次元ベクトルループ'), state.n ? T('{0}回（乱数の種1）', numL(state.n)) : T('行わない'))}</p>`;
+  h += `<h2>${T('入力')}</h2><table class="tb"><thead><tr>`;
   if (p.mode === '1d') {
-    h += '<th class="l">#</th><th class="l">名称</th><th class="l">種類</th><th>係数</th><th class="l">値</th><th class="l">分布</th><th>±半幅</th></tr></thead><tbody>';
+    h += `<th class="l">#</th><th class="l">${T('名称')}</th><th class="l">${T('種類')}</th><th>${T('係数')}</th><th class="l">${T('値')}</th><th class="l">${T('分布')}</th><th>${T('±半幅')}</th></tr></thead><tbody>`;
     h += p.items.map((it, k) => `<tr><td class="l">${it.idx + 1}</td><td class="l">${esc(it.name)}</td><td class="l">${TYPE_NAME[it.type]}</td><td>${fmtT(it.coef)}</td><td class="l">${itemValueText(it)}</td><td class="l">${distText(it)}</td><td>${fmtT(o0[0].contrib[k].h)}</td></tr>`).join('');
   } else {
-    h += '<th class="l">#</th><th class="l">名称</th><th>長さ</th><th>角度（°）</th><th class="l">角度の基準</th><th class="l">分布</th></tr></thead><tbody>';
-    h += p.vecs.map(v => `<tr><td class="l">${v.idx + 1}</td><td class="l">${esc(v.name)}</td><td>${fmtT(v.ln)} ${sgn(v.lup)}/${sgn(v.llo)}</td><td>${fmtT(v.an)} ${sgn(v.aup)}/${sgn(v.alo)}</td><td class="l">${v.rel ? '前のベクトルから' : 'x軸から'}</td><td class="l">${distText(v)}</td></tr>`).join('');
+    h += `<th class="l">#</th><th class="l">${T('名称')}</th><th>${T('長さ')}</th><th>${T('角度（°）')}</th><th class="l">${T('角度の基準')}</th><th class="l">${T('分布')}</th></tr></thead><tbody>`;
+    h += p.vecs.map(v => `<tr><td class="l">${v.idx + 1}</td><td class="l">${esc(v.name)}</td><td>${fmtT(v.ln)} ${sgn(v.lup)}/${sgn(v.llo)}</td><td>${fmtT(v.an)} ${sgn(v.aup)}/${sgn(v.alo)}</td><td class="l">${v.rel ? T('前のベクトルから') : T('x軸から')}</td><td class="l">${distText(v)}</td></tr>`).join('');
   }
   h += '</tbody></table>';
-  if (p.mode === '2d') h += `<p>測定方向${fmtT(p.opt.phi)}°、目標点 (${fmtT(p.opt.tx)}, ${fmtT(p.opt.ty)})</p>`;
-  if (p.errs.length) h += `<p>入力に不備があり計算から外した行：${p.errs.map(i => i + 1).join('・')}</p>`;
-  h += `<p>規格：${p.spec.map((sp, k) => `${esc(names[k])} ${isNum(sp.min) ? fmt(sp.min) : '—'} 〜 ${isNum(sp.max) ? fmt(sp.max) : '—'}`).join('　')}</p>`;
-  h += '<h2>結果</h2>' + $('resBox').innerHTML;
-  h += '<h2>図</h2>';
+  if (p.mode === '2d') h += `<p>${T('測定方向{0}°、目標点 ({1}, {2})', fmtT(p.opt.phi), fmtT(p.opt.tx), fmtT(p.opt.ty))}</p>`;
+  if (p.errs.length) h += `<p>${T('入力に不備があり計算から外した行：{0}', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y)))}</p>`;
+  const specT = p.spec.map((sp, k) => esc(names[k]) + ' ' + T('{0} 〜 {1}', isNum(sp.min) ? fmt(sp.min) : '—', isNum(sp.max) ? fmt(sp.max) : '—')).join(T('　'));
+  h += `<p>${T('規格：{0}', specT)}</p>`;
+  h += `<h2>${T('結果')}</h2>` + $('resBox').innerHTML;
+  h += `<h2>${T('図')}</h2>`;
   (p.mode === '1d' ? ['blockFig', 'distFig0'] : ['vecFig', 'distFig0', 'distFig1']).forEach(id => { h += `<div class="fig">${$(id).innerHTML}</div>`; });
-  h += '<h2>寄与率</h2><table class="tb"><thead><tr><th class="l">項目</th><th>±半幅</th><th>係数・感度</th>' + (p.mode === '1d' ? '<th>統計の寄与</th><th>WCの寄与</th>' : `<th>${esc(names[0])}の寄与</th><th>${esc(names[1])}の寄与</th>`) + '</tr></thead><tbody>';
+  h += `<h2>${T('寄与率')}</h2><table class="tb"><thead><tr><th class="l">${T('項目')}</th><th>${T('±半幅')}</th><th>${T('係数・感度')}</th>` + (p.mode === '1d' ? `<th>${T('統計の寄与')}</th><th>${T('WCの寄与')}</th>` : `<th>${T('{0}の寄与', esc(names[0]))}</th><th>${T('{0}の寄与', esc(names[1]))}</th>`) + '</tr></thead><tbody>';
   if (p.mode === '1d') h += p.items.map((it, k) => { const c = o0[0].contrib[k]; return `<tr><td class="l">${esc(it.name)}</td><td>${fmtT(c.h)}</td><td>${fmtT(c.a)}</td><td>${pctT(c.var)}</td><td>${pctT(c.wc)}</td></tr>`; }).join('');
-  else p.vecs.forEach((v, i) => ['長さ', '角度'].forEach((t, j) => { const k = 2 * i + j, c0 = o0[0].contrib[k], c1 = o0[1].contrib[k]; h += `<tr><td class="l">${esc(v.name)} ${t}</td><td>${fmtT(c0.h)}</td><td>${fmtT(c0.a)} / ${fmtT(c1.a)}</td><td>${pctT(c0.var)}</td><td>${pctT(c1.var)}</td></tr>`; }));
+  else p.vecs.forEach((v, i) => [T('長さ'), T('角度')].forEach((t, j) => { const k = 2 * i + j, c0 = o0[0].contrib[k], c1 = o0[1].contrib[k]; h += `<tr><td class="l">${esc(v.name)} ${t}</td><td>${fmtT(c0.h)}</td><td>${fmtT(c0.a)} / ${fmtT(c1.a)}</td><td>${pctT(c0.var)}</td><td>${pctT(c1.var)}</td></tr>`; }));
   h += '</tbody></table>';
-  if (lastAlloc && lastAlloc.a.hasSpec) h += `<h2>必要な公差の逆算（目標：${lastAlloc.target.type === 'wc' ? 'ワーストケースで規格内' : '出力のCpk ≥ ' + fmtT(lastAlloc.target.cpk)}）</h2>` + $('allocBox').innerHTML.replace(/<details[^>]*>/g, '<details open>');
-  h += `<h2>計算の前提</h2><p class="note">ワーストケース：各項目の |係数|×公差の半幅 の和（2次元は感度係数による線形近似）。統計：各項目の分布から求めたσに係数を掛けた二乗和平方根（正規分布の項目は公差＝±3σ）。判定：全部品が公差内である前提でワーストケースが規格内なら合格、統計（モンテカルロの0.135〜99.865%、なければ ±3σ）で規格内なら条件付き、それ以外は不合格。</p>`;
+  if (lastAlloc && lastAlloc.a.hasSpec) h += `<h2>${T('必要な公差の逆算（目標：{0}）', lastAlloc.target.type === 'wc' ? T('ワーストケースで規格内') : T('出力のCpk ≥ {0}', fmtT(lastAlloc.target.cpk)))}</h2>` + $('allocBox').innerHTML.replace(/<details[^>]*>/g, '<details open>');
+  h += `<h2>${T('計算の前提')}</h2><p class="note">${T('ワーストケース：各項目の |係数|×公差の半幅 の和（2次元は感度係数による線形近似）。統計：各項目の分布から求めたσに係数を掛けた二乗和平方根（正規分布の項目は公差＝±3σ）。判定：全部品が公差内である前提でワーストケースが規格内なら合格、統計（モンテカルロの0.135〜99.865%、なければ ±3σ）で規格内なら条件付き、それ以外は不合格。')}</p>`;
   $('report').innerHTML = h;
 }
 async function waitMC(){ for (let i = 0; i < 100 && last && last.pending; i++) await new Promise(r => setTimeout(r, 100)); }
@@ -1228,8 +1234,8 @@ $('file').onchange = async e => {
     let added = 0;
     if (Array.isArray(d.cases)) { const cs = d.cases.map(sanCase).filter(Boolean); cases.push(...cs); added = cs.length; saveCases(); }
     commit(); save(); renderInputs(); calc();
-    notice(`ファイルを読み込んだ。${added ? `ケース${added}件を一覧に追加した。` : ''}${s.dropped ? `読めない項目${s.dropped}件を外した。` : ''}読み込む前の入力には「元に戻す」で戻れる。`);
-  } catch(_) { notice('読み込めない形式のファイルだった。'); }
+    notice(T('ファイルを読み込んだ。') + (added ? T('ケース{0}件を一覧に追加した。', added) : '') + (s.dropped ? T('読めない項目{0}件を外した。', s.dropped) : '') + T('読み込む前の入力には「元に戻す」で戻れる。'));
+  } catch(_) { notice(T('読み込めない形式のファイルだった。')); }
   e.target.value = '';
 };
 
@@ -1239,10 +1245,10 @@ try {
 } catch(err) {
   state = freshState(); sel = null; save();
   renderInputs(); calc();
-  notice('保存データを読み込めなかったため、初期状態に戻した。');
+  notice(T('保存データを読み込めなかったため、初期状態に戻した。'));
 }
 hist = [snap()]; hpos = 0; updUndo();
-if (L0.broken) notice('保存データが壊れていたため、初期状態に戻した。');
-else if (L0.dropped) notice(`保存データのうち読めない項目${L0.dropped}件を外した。`);
+if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻した。'));
+else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外した。', L0.dropped));
 loadFromHash();
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (last) { renderFigs(); } }, 150); });

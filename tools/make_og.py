@@ -7,12 +7,19 @@ NAME = ["公差積み上げ計算"]
 SUBTITLE = ["寸法チェーンをブロックで組み、", "すき間のばらつきを評価"]
 CHIPS = [["ワーストケース", "RSS", "モンテカルロ"], ["幾何公差", "2次元ベクトルループ"]]
 FIG_W = 360
+EN = "--en" in sys.argv
+if EN:
+    sys.argv.remove("--en")
+    OUT = "docs/og-en.png"
+    NAME = ["Tolerance", "Stack-up", "Calculator"]
+    SUBTITLE = ["Build dimension chains with blocks", "and evaluate gap variation"]
+    CHIPS = [["Worst case", "RSS", "Monte Carlo"], ["GD&T", "2D vector loop"]]
 
 
 def figure(d, font):
     lf = font("Regular", 20)
     base, amp, m, s = 250, 190, FIG_W / 2, FIG_W * 0.12
-    d.text((m * K, 0), "すき間の分布", font=lf, fill=SOFT, anchor="mt")
+    d.text((m * K, 0), "Gap distribution" if EN else "すき間の分布", font=lf, fill=SOFT, anchor="mt")
     curve = [(x * K, (base - amp * math.exp(-((x - m) / s) ** 2 / 2)) * K) for x in range(16, FIG_W - 15, 2)]
     d.polygon(curve + [((FIG_W - 16) * K, base * K), (16 * K, base * K)], fill=(255, 255, 255, 40))
     d.line(curve, fill=(225, 235, 246), width=4 * K, joint="curve")

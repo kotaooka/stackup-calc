@@ -56,29 +56,27 @@ def shot(p, selector, name):
     el.screenshot(path=str(OUT / name))
 
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch()
-    OUT.mkdir(parents=True, exist_ok=True)
+def shoot(b, page='index.html', prefix='', check='寄与項目', cases=('対策前', '対策後（遊びを詰める）')):
     c = b.new_context(service_workers="block", viewport={"width": 1440, "height": 900},
                       device_scale_factor=1.5, color_scheme="dark")
     p = c.new_page()
     route_fonts(p)
-    p.goto(URL)
+    p.goto(URL.replace('index.html', page))
     p.wait_for_load_state("networkidle")
-    ok = p.evaluate("""async () => { await document.fonts.ready;
-        return [document.fonts.check("15px 'BIZ UDPGothic'", "寄与項目"),
-                document.fonts.check("500 15px 'IBM Plex Mono'", "0.05")]; }""")
+    ok = p.evaluate("""async (s) => { await document.fonts.ready;
+        return [document.fonts.check("15px 'BIZ UDPGothic'", s),
+                document.fonts.check("500 15px 'IBM Plex Mono'", "0.05")]; }""", check)
     assert all(ok), f"フォント未読込: {ok}"
     settle(p)
-    p.screenshot(path=str(OUT / "overview.png"))
+    p.screenshot(path=str(OUT / f"{prefix}overview.png"))
     p.add_style_tag(content="header.top{position:static!important}")
 
-    shot(p, "#sec-bfig", "block.png")
-    shot(p, "#sec-dfig0", "dist.png")
-    shot(p, "#sec-contrib", "contrib.png")
-    shot(p, "#sec-alloc", "alloc.png")
+    shot(p, "#sec-bfig", f"{prefix}block.png")
+    shot(p, "#sec-dfig0", f"{prefix}dist.png")
+    shot(p, "#sec-contrib", f"{prefix}contrib.png")
+    shot(p, "#sec-alloc", f"{prefix}alloc.png")
 
-    p.fill("#caseName", "対策前")
+    p.fill("#caseName", cases[0])
     p.click("#caseSave")
     for k, v in (("hup", "0.02"), ("flo", "-0.02")):
         inp = p.locator("#items .it").nth(5).locator(f"input[data-k='{k}']")
@@ -86,12 +84,19 @@ with sync_playwright() as pw:
         inp.dispatch_event("input")
         inp.dispatch_event("change")
     settle(p)
-    p.fill("#caseName", "対策後（遊びを詰める）")
+    p.fill("#caseName", cases[1])
     p.click("#caseSave")
-    shot(p, "#sec-cases", "cases.png")
+    shot(p, "#sec-cases", f"{prefix}cases.png")
 
     p.click("#tab2d")
-    shot(p, "#sec-vfig", "vecfig.png")
+    shot(p, "#sec-vfig", f"{prefix}vecfig.png")
     c.close()
+
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    OUT.mkdir(parents=True, exist_ok=True)
+    shoot(b)
+    shoot(b, 'en/index.html', 'en-', 'Contributors', ('Before', 'After (less float)'))
     b.close()
 print("docs/screenshots/*.png を書き出した")

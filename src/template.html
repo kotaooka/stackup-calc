@@ -6,6 +6,9 @@
 <title>公差積み上げ計算（公差解析）｜ワーストケース・RSS・モンテカルロ</title>
 <meta name="description" content="ワーストケース・統計（RSS）・補正RSS・モンテカルロで寸法チェーンを評価する公差積み上げ計算。1次元（感度係数・幾何公差）と2次元ベクトルループに対応">
 <link rel="canonical" href="https://kotaooka.github.io/stackup-calc/">
+<link rel="alternate" hreflang="ja" href="https://kotaooka.github.io/stackup-calc/">
+<link rel="alternate" hreflang="en" href="https://kotaooka.github.io/stackup-calc/en/">
+<link rel="alternate" hreflang="x-default" href="https://kotaooka.github.io/stackup-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="QC Workbench">
 <meta property="og:title" content="公差積み上げ計算（公差解析）｜ワーストケース・RSS・モンテカルロ">
@@ -16,9 +19,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="公差積み上げ計算：ワーストケース、RSS、モンテカルロ、幾何公差、2次元ベクトルループ">
 <meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d5c96" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11161b" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"公差積み上げ計算","description":"ワーストケース・統計（RSS）・補正RSS・モンテカルロで寸法チェーンを評価する公差積み上げ計算。1次元（感度係数・幾何公差）と2次元ベクトルループに対応","url":"https://kotaooka.github.io/stackup-calc/","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -71,7 +78,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .brand .home{font-size:.78rem;color:var(--ink2);text-decoration:none;margin-right:-6px}
 .brand .home:hover{color:var(--accent);text-decoration:underline}
 .brand .crumb{font-size:.78rem;color:var(--ink2);margin-right:-6px}
-.brand .theme{margin-left:auto}
+.brand .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.brand .lang{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 9px;font-size:13px;color:inherit;text-decoration:none}
+.brand .lang:hover{border-color:var(--accent)}
 nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:0 0 auto;border:0;border-radius:0;background:none;color:var(--ink2);font-size:.92rem;padding:8px 12px 10px;cursor:pointer;border-bottom:3px solid transparent}
@@ -226,7 +235,7 @@ table.tb button{white-space:nowrap}
     <div class="brand">
       <a class="home" href="https://kotaooka.github.io/qc-workbench/" title="QC Workbench（ツール一覧）へ戻る">QC Workbench</a><span class="crumb" aria-hidden="true">›</span><h1>公差積み上げ計算</h1>
       <span class="std">ワーストケース・RSS・補正RSS・モンテカルロ</span>
-      <button class="sm theme" id="themeBtn" type="button" aria-label="表示テーマを切り替え">表示：自動</button>
+      <span class="acts"><a class="lang" href="en/" hreflang="en" lang="en">English</a><button class="sm theme" id="themeBtn" type="button" aria-label="表示テーマを切り替え">表示：自動</button></span>
     </div>
     <nav class="tabs" role="tablist" aria-label="計算の種類">
       <button role="tab" id="tab1d" type="button" aria-selected="true">1次元（感度係数・幾何公差）</button>
@@ -398,6 +407,7 @@ table.tb button{white-space:nowrap}
 /*ENGINE*/
 </script>
 <script>
+/*I18N*/
 /*UI*/
 </script>
 <script>
@@ -411,7 +421,7 @@ table.tb button{white-space:nowrap}
         const w = reg.installing;
         if (!w) return;
         w.addEventListener('statechange', () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) notice('新しい版を取り込んだ。開き直すと反映される。');
+          if (w.state === 'installed' && navigator.serviceWorker.controller) notice(I18N.t('新しい版を取り込んだ。開き直すと反映される。'));
         });
       });
     }).catch(() => { });
