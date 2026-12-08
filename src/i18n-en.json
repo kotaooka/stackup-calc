@@ -251,7 +251,7 @@
   "2次元": "2D",
   "計算できる項目がない": "No items to calculate",
   "合格": "Pass",
-  "条件付き": "Conditional",
+  "条件付き": "Marginal",
   "不合格": "Fail",
   "対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。": "Save inputs, such as before and after a countermeasure, to compare them side by side here. Cases are saved in this browser (Undo does not apply to them).",
   "「{0}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。": "Loaded “{0}”. Use Undo to return to the inputs before loading.",

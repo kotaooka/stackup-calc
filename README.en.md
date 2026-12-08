@@ -35,7 +35,7 @@ It evaluates a dimension chain by worst case, statistical (RSS), modified RSS, a
 
 ## Features
 
-- Calculates worst case, statistical (RSS), modified RSS, and Monte Carlo **at the same time**, and gives a verdict against the specification limits (Pass / Conditional / Fail)
+- Calculates worst case, statistical (RSS), modified RSS, and Monte Carlo **at the same time**, and gives a verdict against the specification limits (Pass / Marginal / Fail)
 - Handles profile tolerances, position (with the Ⓜ bonus tolerance), and assembly float as contributors, not only dimensions
 - Supports 2D vector loops (two directions: gap and step)
 - Shows on one screen which items matter (contribution) and how far tolerances can be tightened or loosened (tolerance allocation)
@@ -64,7 +64,7 @@ Add rows with buttons such as `+ Dimension` and `+ Profile, etc.`. Enter the LSL
 | Verdict | Meaning |
 |---|---|
 | Pass | Assuming all parts are within tolerance, the worst case is within the limits |
-| Conditional | The worst case is out of the limits, but the statistical range (0.135 % to 99.865 % from Monte Carlo, or ±3σ without it) is within the limits |
+| Marginal | The worst case is out of the limits, but the statistical range (0.135 % to 99.865 % from Monte Carlo, or ±3σ without it) is within the limits |
 | Fail | Out of the limits even statistically |
 
 If an item with a measured distribution has a mean ±3σ beyond its tolerance zone, or an item has a Cpk below 1, the assumption that all parts are within tolerance fails, so no pass verdict is given on the worst case.
