@@ -10,7 +10,7 @@ src/engine.js              計算エンジン（画面に依存しない。Node�
 src/ui.js                  画面の処理・図の描画・ドラッグ操作・逆算・ケース比較・共有URL・レポート
 src/i18n.js                I18N.t('日本語の文', 値…)。英語版では window.I18N_EN の訳を返し、{0} に値を差し込む
 src/i18n-en.json           英語版の辞書（日本語の文 → 英語の文）
-tools/build.py             src/ をまとめて docs/index.html（日本語版）と docs/en/index.html（英語版）を作る
+tools/build.py             src/ をまとめて docs/index.html（日本語版）と docs/en/index.html（英語版）を作る。docs/manifest.webmanifest から docs/en/manifest.webmanifest も作る
 tools/i18n_scan.py         JS の文字列を集める（英語版の訳の漏れの検査に使う）
 tools/check-en.js          日本語版と英語版に同じ入力を入れて数値が一致し、英語版に日本語が残らないことを Playwright で確かめる
 tools/screenshots.py       docs/screenshots/ を撮り直す
@@ -24,6 +24,7 @@ docs/index.html            ビルド結果（GitHub Pages の公開対象）
 docs/en/index.html         英語版のビルド結果（https://kotaooka.github.io/stackup-calc/en/）
 docs/sw.js                 オフライン用のキャッシュ処理（Service Worker）
 docs/manifest.webmanifest  アプリとして追加するための設定
+docs/en/manifest.webmanifest 英語版をアプリとして追加するための設定。tools/build.py が docs/manifest.webmanifest と src/i18n-en.json から作る（手で直さない）
 docs/icons/                アプリアイコン
 docs/screenshots/          README 用のスクリーンショット
 docs/og.png                SNS 共有用の画像（英語版は docs/og-en.png）
@@ -47,11 +48,12 @@ python tests/verify.py
 node tests/analytic.js
 ```
 
-push すると GitHub Actions（`.github/workflows/test.yml`）で同じ手順が自動で実行され、`docs/index.html`・`docs/en/index.html` がビルド結果と一致しているかも確かめます。
+push すると GitHub Actions（`.github/workflows/test.yml`）で同じ手順が自動で実行され、`docs/index.html`・`docs/en/index.html`・`docs/en/manifest.webmanifest` がビルド結果と一致しているかも確かめます。
 
 ## 英語版
 
 - 英語版は `docs/en/index.html`（https://kotaooka.github.io/stackup-calc/en/）。`python tools/build.py` が、`src/template.html` の文を `src/i18n-en.json` で置き換えて作る。手で直さない
+- 英語版の `docs/en/manifest.webmanifest` も `python tools/build.py` が作る。`docs/manifest.webmanifest` の name・short_name・description を同じ辞書で訳し、`lang` を `en`、`id`・`start_url`・`scope` を `./`、アイコンを `../icons/…` にする。英語版の `<link rel="manifest">` はこれを指す
 - `src/ui.js` で画面に出す文は、すべて `T('日本語の文')` で囲む。値を入れる文は `T('{0}行目…', x)` の形にし、テンプレート文字列（`` ` ``）の中に日本語を直接書かない（`tests/i18n.py` が落ちる）
 - 文を足したり変えたりしたら `src/i18n-en.json` に訳を足す。訳の無い文があると `tools/build.py` は終了コード 1 で止まる。訳の文言は qc-workbench の DESIGN.md 6 章（用語表 6.6）に合わせる。数値と単位（mm・%・ppm）の間の空白は、ビルドで改行しない空白（U+00A0）に置き換わる
 - 入力の保存（`stackup-calc-v2`・`stackup-calc-cases`）と表示切替の保存キーは日本語版と共通。保存・読み込みする JSON の中身も同じ

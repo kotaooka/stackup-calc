@@ -14,7 +14,7 @@
 
 ## push する前に（CI と同じ確認。すべて通るまで push しない）
 ```
-python tools/build.py && git diff --exit-code docs/index.html docs/en/index.html
+python tools/build.py && git diff --exit-code docs/index.html docs/en/index.html docs/en/manifest.webmanifest
 python tests/i18n.py
 node tests/cases.js
 python tests/verify.py
@@ -27,7 +27,7 @@ node tests/analytic.js
 - 期待値は規格の表・公表資料・独立した実装（別の言語・ライブラリで計算した値）の値にする。Claude 自身が計算した値を期待値にしない。
 
 ## 公開ファイルを更新したとき
-- `src/` を変えたら `python tools/build.py` で `docs/index.html` と `docs/en/index.html` を作り直す。
+- `src/` を変えたら `python tools/build.py` で `docs/index.html` と `docs/en/index.html` を作り直す。`docs/manifest.webmanifest` を変えたときも同じく走らせて `docs/en/manifest.webmanifest` を作り直す（手で直さない）。
 - 画面の文を変えたら `src/i18n-en.json` に訳を足す（`docs/en/index.html` は手で直さない）。`src/ui.js` の文は `T()` で囲む。手順は docs/development.md の「英語版」。英語版の画面を確かめるときは `node tools/check-en.js` も走らせる。
 - `docs/` の中を変えたら `docs/sw.js` の `VERSION` を上げる（上げないと PWA で古い版が残る）。
 - 新しいファイルを公開に加えたら `docs/sw.js` の `ASSETS` にも足す。

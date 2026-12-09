@@ -1,0 +1,33 @@
+{
+  "name": "Tolerance Stack-up Calculator",
+  "short_name": "Stack-up",
+  "description": "Evaluates dimension chains by worst case, statistical (RSS), modified RSS, and Monte Carlo methods. Supports 1D stacks with sensitivities and geometric tolerances, and 2D vector loops.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef1f4",
+  "theme_color": "#1d5c96",
+  "icons": [
+    {
+      "src": "../icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

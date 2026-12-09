@@ -1,4 +1,5 @@
 """src/ から公開用の docs/index.html（日本語版）と docs/en/index.html（英語版）を作る。
+英語版の docs/en/manifest.webmanifest も docs/manifest.webmanifest から作る。
 
 英語版は src/template.html の文を src/i18n-en.json（日本語の文 → 英語の文）で置き換えて作る。
 src/ui.js の画面の文は I18N.t('日本語の文') で囲み、英語版では同じ辞書を window.I18N_EN として埋め込む。
@@ -32,6 +33,7 @@ def load():
         'ui': read('ui.js'),
         'i18n': read('i18n.js'),
         'dict': json.loads(read('i18n-en.json')),
+        'manifest': (ROOT / 'docs' / 'manifest.webmanifest').read_text(encoding='utf-8'),
     }
 
 
@@ -112,18 +114,25 @@ def build_en(src):
         part = attr(part)
         part = re.sub(r'>([^<]+)<', lambda m: '>' + tr(m.group(1)) + '<', part)
         parts[i] = rel(part)
-    html = ''.join(parts)
+    html = rep(''.join(parts), '<link rel="manifest" href="../manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">')
+
+    mf = json.loads(src['manifest'])
+    for k in ('name', 'short_name', 'description'):
+        mf[k] = tr(mf[k])
+    mf.update({'lang': 'en', 'id': './', 'start_url': './', 'scope': './'})
+    mf['icons'] = [{**i, 'src': '../' + i['src']} for i in mf['icons']]
+    manifest = json.dumps(mf, ensure_ascii=False, indent=2) + '\n'
 
     glued = {k: glue(d[k]) for k in sorted(d)}
     i18n = 'window.I18N_EN = ' + json.dumps(glued, ensure_ascii=False, indent=1) + ';\n' + src['i18n']
-    return {'html': fill(html, src, i18n), 'missing': missing, 'used': used}
+    return {'html': fill(html, src, i18n), 'manifest': manifest, 'missing': missing, 'used': used}
 
 
 def build(src=None):
     src = src or load()
     ja = fill(src['tpl'], src, src['i18n'])
     en = build_en(src)
-    return {'ja': ja, 'en': en['html'], 'missing': en['missing'], 'used': en['used']}
+    return {'ja': ja, 'en': en['html'], 'manifest': en['manifest'], 'missing': en['missing'], 'used': en['used']}
 
 
 def main():
@@ -131,7 +140,7 @@ def main():
     if out['missing']:
         print('src/i18n-en.json に訳がない文：\n' + '\n'.join('  ' + json.dumps(s, ensure_ascii=False) for s in out['missing']), file=sys.stderr)
         sys.exit(1)
-    for rel_path, html in (('docs/index.html', out['ja']), ('docs/en/index.html', out['en'])):
+    for rel_path, html in (('docs/index.html', out['ja']), ('docs/en/index.html', out['en']), ('docs/en/manifest.webmanifest', out['manifest'])):
         p = ROOT / rel_path
         p.parent.mkdir(exist_ok=True)
         p.write_text(html, encoding='utf-8', newline='\n')

@@ -27,13 +27,13 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Tolerance Stack-up Calculator","description":"Evaluates dimension chains by worst case, statistical (RSS), modified RSS, and Monte Carlo methods. Supports 1D stacks with sensitivities and geometric tolerances, and 2D vector loops.","url":"https://kotaooka.github.io/stackup-calc/en/","inLanguage":"en","applicationCategory":"BusinessApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Stack-up">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500&display=optional">
 <script>
   try { const t = localStorage.getItem("qc-workbench-theme") ?? localStorage.getItem("stackup-calc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }
 </script>
@@ -72,6 +72,7 @@ main{max-width:1120px;margin:0 auto;padding:16px;display:flex;flex-direction:col
 body.m1d .only-2d,body.m2d .only-1d{display:none!important}
 /* 上部ヘッダー（QC Workbench のツール共通：戻るリンク・名前・テーマ切替・タブ） */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media (max-width:599px){header.top{position:static}.card,.it{scroll-margin-top:8px}}
 .top-in{max-width:1120px;margin:0 auto;padding-inline:16px;padding-block:12px 0}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .brand h1{font-size:1.15rem;margin:0;letter-spacing:.02em}
