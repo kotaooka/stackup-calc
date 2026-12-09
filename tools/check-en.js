@@ -95,9 +95,19 @@ async function leftovers(page) {
     await settle(page);
     return page;
   };
+  const undefVars = new Set();
   const check = async (page, what) => {
     const left = await leftovers(page);
     if (left.length) problems.push(`英語版に日本語が残る（${what}）: ${left.join(' | ')}`);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('[style]').forEach(el => {
+        for (const m of el.getAttribute('style').matchAll(/var\((--[\w-]+)\)/g)) if (!getComputedStyle(el).getPropertyValue(m[1]).trim()) out.push(m[1]);
+      });
+      document.querySelectorAll('[marker-end]').forEach(el => { const id = (el.getAttribute('marker-end').match(/url\(#([^)]+)\)/) || [])[1]; if (id && !document.getElementById(id)) out.push('#' + id); });
+      return out;
+    });
+    bad.forEach(v => undefVars.add(v));
   };
   const saved = [{ name: 'A', saved: '', mode: '1d', data: CASES[2].d1 }, { name: 'B', saved: '', mode: '2d', data: D2 }];
   let compared = 0;
@@ -156,6 +166,7 @@ async function leftovers(page) {
   await en.waitForTimeout(300); await check(en, '読めないファイル');
   await en.setInputFiles('#file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...CASES[0], d1: { items: [...D1.items, { type: 'zzz' }], spec: [{}] }, cases: saved })) });
   await en.waitForTimeout(300); await check(en, 'ファイルの読み込み');
+  if (undefVars.size) problems.push(`定義されていない色の変数・矢じりを使っている: ${[...undefVars].join(' ')}`);
   const link = await en.evaluate(() => { const a = document.querySelector('a.lang'); return [a.getAttribute('href'), a.textContent, document.querySelector('a.home').getAttribute('href')]; });
   if (link[0] !== '../' || link[1] !== '日本語' || !link[2].endsWith('/qc-workbench/en/')) problems.push('言語のリンクが違う: ' + link);
   dialogs.forEach(m => { if (JA.test(m)) problems.push('確認の文に日本語: ' + m); });

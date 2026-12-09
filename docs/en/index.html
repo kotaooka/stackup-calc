@@ -1672,8 +1672,8 @@ function drawDist(r, smin, smax, W = 640, key = 'dist0', frz = null){
      <line x1="${X(mn)}" y1="${y}" x2="${X(mx)}" y2="${y}" style="stroke:var(--${c})" stroke-width="6" stroke-linecap="round"/>
      <text x="${X(mn)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mn)}</text>
      <text x="${X(mx)}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
-  if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : T('モンテカルロ'), 'pur');
-  g += bar(y2, r.stMin, r.stMax, narrow ? T('統計') : T('統計 ±3σ'), 'acc');
+  if (r.mc) g += bar(y1, r.mc.lo, r.mc.hi, narrow ? 'MC' : T('モンテカルロ'), 's4');
+  g += bar(y2, r.stMin, r.stMax, narrow ? T('統計') : T('統計 ±3σ'), 'accent');
   g += bar(y3, r.wcMin, r.wcMax, narrow ? 'WC' : T('ワーストケース'), 'warn');
   g += `<line x1="${X(r.mean)}" y1="${curveTop}" x2="${X(r.mean)}" y2="${y3 + 10}" style="stroke:var(--ink)" stroke-width="1"/>`;
   if (Math.abs(r.mean - r.center) > (hi - lo) * 1e-3) {
@@ -1724,9 +1724,9 @@ function drawBlocks(items, r, W){
   g += `<line x1="${L}" y1="${yP - 4}" x2="${L}" y2="${yN + bh + 4}" style="stroke:var(--ink2)" stroke-width="1.2"/>`;
   const maxE = Math.max(...dims.map(it => Math.abs(it.coef) * (it.up - it.lo) / 2), 1e-12);
   list.forEach(b => {
-    const it = b.it, c = b.row === 'p' ? 'acc' : 'warn', y = b.row === 'p' ? yP : yN;
+    const it = b.it, c = b.row === 'p' ? 'accent' : 'warn', y = b.row === 'p' ? yP : yN;
     const isSel = sel === it.idx, moving = drag && drag.kind === 'bmove' && drag.moved && drag.i === it.idx;
-    g += `<rect x="${b.x + 1}" y="${y}" width="${Math.max(1, b.w - 2)}" height="${bh}" rx="4" style="fill:var(--${c});stroke:var(--${isSel ? 'fg' : c})" fill-opacity="${moving ? 0.05 : 0.14}" stroke-width="${isSel ? 2.4 : 1.2}"${moving ? ' stroke-dasharray="4 3"' : ''}/>`;
+    g += `<rect x="${b.x + 1}" y="${y}" width="${Math.max(1, b.w - 2)}" height="${bh}" rx="4" style="fill:var(--${c});stroke:var(--${isSel ? 'ink' : c})" fill-opacity="${moving ? 0.05 : 0.14}" stroke-width="${isSel ? 2.4 : 1.2}"${moving ? ' stroke-dasharray="4 3"' : ''}/>`;
     const e = Math.abs(it.coef) * (it.up - it.lo) / 2, bw = 3 + 12 * e / maxE, xe = b.x + b.w;
     g += `<rect x="${xe - bw / 2}" y="${y}" width="${bw}" height="${bh}" style="fill:var(--${c})" opacity="0.45"/>`;
     const a = it.coef, coefT = Math.abs(a) === 1 ? '' : `${fmtT(Math.abs(a))}×`;
@@ -1764,7 +1764,7 @@ function drawBlocks(items, r, W){
   let cum = 0;
   items.forEach((it, k) => {
     const c = r.contrib[k], e = Math.abs(c.a) * c.h, y = yr0 + k * rowH;
-    const col = it.type !== 'dim' ? 'pur' : it.coef >= 0 ? 'acc' : 'warn';
+    const col = it.type !== 'dim' ? 's4' : it.coef >= 0 ? 'accent' : 'warn';
     const isSel = sel === it.idx;
     g += `<text x="${L}" y="${y + 4}" font-size="11.5" style="fill:var(--ink)"${isSel ? ' font-weight="700"' : ''}>${esc(fitText(it.name, labW - 62, 11.5))}</text>`;
     g += `<text x="${ax0 - 6}" y="${y + 4}" text-anchor="end" font-size="11" style="fill:var(--ink2)">±${fmt(e)}</text>`;
@@ -1785,8 +1785,8 @@ function drawBlocks(items, r, W){
      <text x="${Math.min(ax1 - 14, X(mx))}" y="${y - 6}" text-anchor="middle" font-size="10.5" style="fill:var(--ink2)">${fmt(mx)}</text>`;
   ys += 16;
   g += sbar(ys, r.wcMin, r.wcMax, T('ワーストケース'), 'warn'); ys += rowH + 8;
-  g += sbar(ys, r.stMin, r.stMax, T('統計 ±3σ'), 'acc'); ys += rowH + 8;
-  if (r.mc) { g += sbar(ys, r.mc.lo, r.mc.hi, T('モンテカルロ'), 'pur'); ys += rowH + 8; }
+  g += sbar(ys, r.stMin, r.stMax, T('統計 ±3σ'), 'accent'); ys += rowH + 8;
+  if (r.mc) { g += sbar(ys, r.mc.lo, r.mc.hi, T('モンテカルロ'), 's4'); ys += rowH + 8; }
   g += `<line x1="${X(ce)}" y1="${yr0 - 12}" x2="${X(ce)}" y2="${ys - 8}" style="stroke:var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>`;
   const sl = specLines(smin, smax, X, yr0 - 14, ys - 8, yG + 34, 'blk', 0);
   const yAxis = ys + 4;
@@ -1814,7 +1814,7 @@ function drawVec(vecs, d, W = 640, frz = null){
   }
   FIG.vec = {...mp, W, H, pw, ph, pts};
   const X = x => pw / 2 + (x - mp.cx) * mp.s, Y = y => ph / 2 - (y - mp.cy) * mp.s;
-  let g = arrowDefs(['acc', 'ok', 'warn']);
+  let g = arrowDefs(['accent', 'ok', 'warn']);
   g += `<circle cx="${X(0)}" cy="${Y(0)}" r="4" style="fill:var(--ink2)"/><text x="${X(0) + 6}" y="${Y(0) + 14}" font-size="11" style="fill:var(--ink2)">${T('原点')}</text>`;
   const f = (d.phi || 0) * Math.PI / 180, al = Math.min(W, H) * 0.16;
   const ax = [[Math.cos(f), Math.sin(f), d.names[0] || T('出力1'), 'ok'], [-Math.sin(f), Math.cos(f), d.names[1] || T('出力2'), 'warn']];
@@ -1826,7 +1826,7 @@ function drawVec(vecs, d, W = 640, frz = null){
   g += `<text x="${Math.max(X(tx) - 8, textW(T('目標点'), 11) + 2)}" y="${Y(ty) - 8}" text-anchor="end" font-size="11" style="fill:var(--ink)">${T('目標点')}</text>`;
   vecs.forEach((v, i) => {
     const a = pts[i], b = pts[i + 1];
-    g += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" style="stroke:var(--accent)" stroke-width="2.4" marker-end="url(#ah-acc)"/>`;
+    g += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" style="stroke:var(--accent)" stroke-width="2.4" marker-end="url(#ah-accent)"/>`;
     const mx = (X(a.x) + X(b.x)) / 2, my = (Y(a.y) + Y(b.y)) / 2;
     const nx = -(Y(b.y) - Y(a.y)), ny = X(b.x) - X(a.x), nl = Math.hypot(nx, ny) || 1;
     const lbl = `${v.name} ${v.ln}`;
