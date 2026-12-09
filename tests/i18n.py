@@ -86,10 +86,22 @@ def head():
     assert '<a class="lang" href="en/" hreflang="en" lang="en">English</a>' in ja
     assert '<a class="lang" href="../" hreflang="ja" lang="ja">日本語</a>' in en
     assert '<meta property="og:locale" content="en_US">' in en and 'og-en.png' in en
-    assert "register('../sw.js')" in en and 'href="../manifest.webmanifest"' in en
+    assert "register('../sw.js')" in en and '<link rel="manifest" href="manifest.webmanifest">' in en
 
 
 test('英語版：head（title・hreflang・JSON-LD・og）と言語のリンク', head)
+
+
+def manifest():
+    eq(on_disk('docs/en/manifest.webmanifest') == built['manifest'], True, 'python tools/build.py を実行する：')
+    m = json.loads(built['manifest'])
+    eq(m['lang'], 'en')
+    eq([m[k] for k in ('name', 'short_name', 'description') if B.JA.search(m[k])], [])
+    eq((m['id'], m['start_url'], m['scope']), ('./', './', './'))
+    eq([i['src'] for i in m['icons'] if not i['src'].startswith('../icons/')], [])
+
+
+test('英語版：docs/en/manifest.webmanifest が作り直されていて、英語で英語版を開く', manifest)
 
 
 def t_func():

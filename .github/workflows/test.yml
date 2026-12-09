@@ -1,4 +1,4 @@
-# プッシュ時にビルドとテストを実行し、docs/index.html・docs/en/index.html がビルド結果と一致しているかも確認する
+# プッシュ時にビルドとテストを実行し、docs/index.html・docs/en/index.html・docs/en/manifest.webmanifest がビルド結果と一致しているかも確認する
 name: test
 on: [push, pull_request]
 jobs:
@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "22"
       - name: ビルド結果がコミット済みのものと一致するか
-        run: python tools/build.py && git diff --exit-code docs/index.html docs/en/index.html
+        run: python tools/build.py && git diff --exit-code docs/index.html docs/en/index.html docs/en/manifest.webmanifest
       - name: 英語版の検査
         run: python tests/i18n.py
       - name: 例題をエンジンで計算
