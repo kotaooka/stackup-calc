@@ -34,12 +34,26 @@ for (const [mode, data] of [['1d', AD], ['2d', A2]]) for (const target of [{type
   alloc.push({mode, target, k: a.uniform ? a.uniform.k : null, data, scaled,
               single: a.single.map(s => ({k: s.k, scaled: s.k !== null && !s.cap ? E.scaleData(mode, data, [{i: s.i, part: s.part}], s.k).data : null}))});
 }
+const HOLES = [
+  {name:'公表例 浮動', d:{kind:'float', a:{nom:.28, up:0, lo:0, t:.03, mmc:false}, b:{nom:.28, up:0, lo:0, t:.03, mmc:false}, f:{nom:.25, up:0, lo:0}}},
+  {name:'公表例 固定', d:{kind:'fixed', a:{nom:.28, up:.01, lo:0, t:.0125, mmc:true}, b:{t:.0125}, f:{nom:.25, up:.005, lo:-.005}}}
+];
+{
+  const r = E.makeRng(11), u = (a, b) => a + (b - a) * r(), q = v => Math.round(v * 1000) / 1000;
+  for (let k = 0; k < 16; k++) {
+    const hole = () => ({nom: q(u(5, 12)), up: q(u(0, .3)), lo: q(u(-.1, 0)), t: q(u(0, .8)), mmc: r() < .5});
+    const a = hole(), b = k % 2 ? {t: q(u(0, .5))} : hole();
+    const f = {nom: q(Math.min(a.nom, b.nom || a.nom) - u(.1, 1.2)), up: q(u(-.05, .05)), lo: q(u(-.3, -.05))};
+    HOLES.push({name: `乱数 ${k + 1}`, d: {kind: k % 2 ? 'fixed' : 'float', a, b, f}});
+  }
+}
 const out = {
   d1: C1.map(items => ({items, res: strip(E.analyze1D(items, {n: 400000, seed: 3, smin: null, smax: null}))})),
   d2: (() => { const opt = {n: 400000, seed: 3, phi: 30, tx: 1, ty: -2, spec: [{}, {}]}; const r = E.analyze2D(V2, opt);
                return {vecs: V2, opt, outs: r.outs.map(strip), sens: r.sens}; })(),
   judge: J.map(([it, lo, hi, exp]) => ({exp, got: E.analyze1D([it], {n: 200000, seed: 5, smin: lo, smax: hi}).verdict})),
-  alloc
+  alloc,
+  holes: HOLES.map(h => ({...h, r: E.holeCalc(h.d)}))
 };
 fs.writeFileSync(__dirname + '/out.json', JSON.stringify(out));
 console.log('tests/out.json を書き出し');

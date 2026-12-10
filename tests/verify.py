@@ -151,5 +151,68 @@ for a in d['alloc']:
             continue
         check(f"{name} 1項目（変数{n+1}）k={s1['k']:.4f} の余裕", margin(st(s1['scaled']), a['data']['spec'], a['target']), 0, 1e-6)
 
+def lim(h):
+    return h['nom'] + h['lo'], h['nom'] + h['up']
+
+def best_g(ca, ra, cb, rb):
+    bx, by = (ca[0] + cb[0]) / 2, (ca[1] + cb[1]) / 2
+    w = max(ra, rb, abs(ca[0] - cb[0]), abs(ca[1] - cb[1])) * 2 + 1
+    g = lambda x, y: max(math.hypot(x - ca[0], y - ca[1]) - ra, math.hypot(x - cb[0], y - cb[1]) - rb)
+    best = g(bx, by)
+    for _ in range(18):
+        step = w / 4
+        best, bx, by = min((g(bx + i * step, by + j * step), bx + i * step, by + j * step) for i in range(-4, 5) for j in range(-4, 5))
+        w = step * 2
+    return best
+
+def all_fit(dd, ta):
+    fixed = dd['kind'] == 'fixed'
+    a, b, f = dd['a'], dd['b'], dd['f']
+    sa = lim(a); sb = (None, None) if fixed else lim(b); sf = lim(f)
+    angs = [2 * math.pi * k / 8 for k in range(8)]
+    for da in sa:
+        za = ta + (da - sa[0] if a['mmc'] else 0)
+        for db in ([None] if fixed else sb):
+            zb = b['t'] + (db - sb[0] if (not fixed and b['mmc']) else 0)
+            for fd in sf:
+                for p1 in angs:
+                    for p2 in angs:
+                        ca = (za / 2 * math.cos(p1), za / 2 * math.sin(p1))
+                        cb = (zb / 2 * math.cos(p2), zb / 2 * math.sin(p2))
+                        if fixed:
+                            g = math.hypot(ca[0] - cb[0], ca[1] - cb[1]) - (da - fd) / 2
+                        else:
+                            g = best_g(ca, (da - fd) / 2, cb, (db - fd) / 2)
+                        if g > 1e-9:
+                            return False
+    return True
+
+def flag(name, ok):
+    print(f"{'OK ' if ok else 'NG '} {name}")
+    if not ok: fails.append(name)
+
+pub = {'公表例 浮動': (0.03, 0.0), '公表例 固定': (0.0125, 0.0)}
+EPS = 0.002
+for h in d['holes']:
+    dd, r = h['d'], h['r']
+    if h['name'] in pub:
+        eq, mg = pub[h['name']]
+        check(f"穴とボルト {h['name']} 等分した位置度（公表例）", r['equal'], eq, 1e-9)
+        check(f"穴とボルト {h['name']} 余裕（公表例）", r['margin'], mg, 1e-9)
+    ta = dd['a']['t']
+    flag(f"穴とボルト {h['name']}（{dd['kind']}）余裕 {r['margin']:.3f}：総当たりで全部通る＝余裕≥0", all_fit(dd, ta) == (r['margin'] >= 0))
+    hi = ta + r['margin'] + EPS
+    if hi >= 0:
+        flag(f"穴とボルト {h['name']} 穴Aの位置度を（今の値＋余裕＋{EPS}）にすると通らない配置がある", not all_fit(dd, hi))
+    lo = ta + r['margin'] - EPS
+    if lo >= 0:
+        flag(f"穴とボルト {h['name']} 穴Aの位置度を（今の値＋余裕−{EPS}）にすると全部通る", all_fit(dd, lo))
+    else:
+        flag(f"穴とボルト {h['name']} 穴Aの位置度を 0 にしても通らない配置がある（余裕＋今の値＜0）", not all_fit(dd, 0))
+    tb = dd['b']['t']
+    check(f"穴とボルト {h['name']} 片方を今の値にしたときの穴Aの上限", r['aMax'], ta + r['margin'], 1e-9)
+    check(f"穴とボルト {h['name']} 片方を今の値にしたときの穴Bの上限", r['bMax'], tb + r['margin'], 1e-9)
+    check(f"穴とボルト {h['name']} 等分", r['equal'] * 2, ta + tb + r['margin'], 1e-9)
+
 print('\n不一致：' + ('なし' if not fails else '、'.join(fails)))
 raise SystemExit(1 if fails else 0)

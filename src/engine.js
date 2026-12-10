@@ -314,4 +314,17 @@ function allocate(mode, data, target){
   };
 }
 
-if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget};
+function holeLimits(d){
+  const fixed = d.kind === 'fixed';
+  const L = h => ({min: h.nom + h.lo, max: h.nom + h.up});
+  return {fixed, a: L(d.a), b: fixed ? null : L(d.b), f: L(d.f)};
+}
+function holeCalc(d){
+  const L = holeLimits(d), tb = d.b.t;
+  const allow = L.fixed ? L.a.min - L.f.max : L.a.min + L.b.min - 2 * L.f.max;
+  const sum = d.a.t + tb, margin = allow - sum;
+  return {kind: L.fixed ? 'fixed' : 'float', lim: L, allow, sum, margin, ok: margin >= -1e-12,
+          equal: allow / 2, aMax: allow - tb, bMax: allow - d.a.t};
+}
+
+if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget, holeLimits, holeCalc};
