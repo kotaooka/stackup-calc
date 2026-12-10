@@ -1321,11 +1321,13 @@ function renderHole(){
   h += row(T('指示した位置度の合計 T<sub>A</sub> + T<sub>B</sub>'), mm(r.sum));
   h += row(T('余裕（直径）'), `<span class="${r.ok ? 'v-ok' : 'v-ng'}">${mm(r.margin)}</span>`, 'big');
   h += '</tbody></table>';
+  const tightName = r.tight.length ? r.tight.map(g => g === 'a' ? T('穴A') : T('穴B')).reduce((x, y) => T('{0}・{1}', x, y)) : '';
   h += r.ok ? `<div class="verdict ok">${T('○ 最悪の状態でも通ります（余裕 {0}）。', mm(r.margin))}</div>`
-            : `<div class="verdict ng">${T('✕ 通らないことがあります（{0} 足りません）。位置度を詰めるか、穴を大きく・ボルトを細くしてください。', mm(-r.margin))}</div>`;
+       : r.tight.length ? `<div class="verdict ng">${T('✕ 通らないことがあります。{0}の最小径がボルトの最大径より小さく、位置度が 0 でもボルトが入りません。', tightName)}</div>`
+       : `<div class="verdict ng">${T('✕ 通らないことがあります（{0} 足りません）。位置度を詰めるか、穴を大きく・ボルトを細くしてください。', mm(-r.margin))}</div>`;
   h += `<p class="note">${fixed ? T('最悪の状態：穴Aは最小径、ボルトは最大径で、2 つの穴の中心が公差域の端で逆向きにずれたとき。ボルトは板Bの穴の軸にあるので、板Aの穴のすき間（H<sub>A</sub> − F）で 2 つの位置度を吸収します（ASME Y14.5 の固定ファスナーの式 T<sub>1</sub> + T<sub>2</sub> = H − F と同じ考え方）。')
                                 : T('最悪の状態：穴は最小径、ボルトは最大径で、2 つの穴の中心が公差域の端で逆向きにずれたとき。ボルトは両方の穴のすき間の重なりを通るので、2 つのすき間の和で 2 つの位置度を吸収します（両方の穴が同じ大きさなら、ASME Y14.5 の浮動ファスナーの式 T = H − F を板ごとに使うのと同じ）。')}</p>`;
-  const lim = v => v >= 0 ? T('φ{0} 以下', fmt(v)) : T('成立しない（すき間が足りない）');
+  const lim = v => isNum(v) && v >= 0 ? T('φ{0} 以下', fmt(v)) : T('成立しない（すき間が足りない）');
   h += `<h3>${T('許される位置度')}</h3><table class="res"><tbody>`;
   h += row(T('2 つの合計 T<sub>A</sub> + T<sub>B</sub>'), lim(r.allow));
   h += row(T('等分したときの各値'), lim(r.equal));

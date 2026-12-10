@@ -370,5 +370,6 @@
   "板B": "Plate B",
   "板A": "Plate A",
   "ボルト（当たる）": "Bolt (interferes)",
-  "一点鎖線：真位置の軸": "Chain line: true position axis"
+  "一点鎖線：真位置の軸": "Chain line: true position axis",
+  "✕ 通らないことがあります。{0}の最小径がボルトの最大径より小さく、位置度が 0 でもボルトが入りません。": "✕ The bolt may not fit. The smallest size of {0} is below the largest bolt size, so the bolt does not enter even with zero position tolerance."
 }

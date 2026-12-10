@@ -165,7 +165,7 @@ def best_g(ca, ra, cb, rb):
         w = step * 2
     return best
 
-def all_fit(dd, ta):
+def all_fit(dd, ta, tb=None):
     fixed = dd['kind'] == 'fixed'
     a, b, f = dd['a'], dd['b'], dd['f']
     sa = lim(a); sb = (None, None) if fixed else lim(b); sf = lim(f)
@@ -173,7 +173,7 @@ def all_fit(dd, ta):
     for da in sa:
         za = ta + (da - sa[0] if a['mmc'] else 0)
         for db in ([None] if fixed else sb):
-            zb = b['t'] + (db - sb[0] if (not fixed and b['mmc']) else 0)
+            zb = (b['t'] if tb is None else tb) + (db - sb[0] if (not fixed and b['mmc']) else 0)
             for fd in sf:
                 for p1 in angs:
                     for p2 in angs:
@@ -200,7 +200,10 @@ for h in d['holes']:
         check(f"穴とボルト {h['name']} 等分した位置度（公表例）", r['equal'], eq, 1e-9)
         check(f"穴とボルト {h['name']} 余裕（公表例）", r['margin'], mg, 1e-9)
     ta = dd['a']['t']
-    flag(f"穴とボルト {h['name']}（{dd['kind']}）余裕 {r['margin']:.3f}：総当たりで全部通る＝余裕≥0", all_fit(dd, ta) == (r['margin'] >= 0))
+    flag(f"穴とボルト {h['name']}（{dd['kind']}）余裕 {r['margin']:.3f}：総当たりで全部通る＝エンジンの判定が「通る」", all_fit(dd, ta) == r['ok'])
+    if not all_fit(dd, 0, 0):
+        flag(f"穴とボルト {h['name']} 2 つの位置度を 0 にしても通らないときは、許される位置度が成立しない", r['ok'] is False and all(r[k] is None or r[k] < 0 for k in ('equal', 'aMax', 'bMax')))
+        continue
     hi = ta + r['margin'] + EPS
     if hi >= 0:
         flag(f"穴とボルト {h['name']} 穴Aの位置度を（今の値＋余裕＋{EPS}）にすると通らない配置がある", not all_fit(dd, hi))

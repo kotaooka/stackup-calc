@@ -348,8 +348,10 @@ function holeCalc(d){
   const L = holeLimits(d), tb = d.b.t;
   const allow = L.fixed ? L.a.min - L.f.max : L.a.min + L.b.min - 2 * L.f.max;
   const sum = d.a.t + tb, margin = allow - sum;
-  return {kind: L.fixed ? 'fixed' : 'float', lim: L, allow, sum, margin, ok: margin >= -1e-12,
-          equal: allow / 2, aMax: allow - tb, bMax: allow - d.a.t};
+  const tight = (L.fixed ? ['a'] : ['a', 'b']).filter(g => L[g].min - L.f.max < -1e-12);
+  const no = tight.length > 0;
+  return {kind: L.fixed ? 'fixed' : 'float', lim: L, allow, sum, margin, tight, ok: !no && margin >= -1e-12,
+          equal: no ? null : allow / 2, aMax: no ? null : allow - tb, bMax: no ? null : allow - d.a.t};
 }
 
 if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget, holeLimits, holeCalc, holeZones, holeWorstView, holeFit};

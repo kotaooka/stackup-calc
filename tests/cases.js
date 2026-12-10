@@ -36,7 +36,10 @@ for (const [mode, data] of [['1d', AD], ['2d', A2]]) for (const target of [{type
 }
 const HOLES = [
   {name:'公表例 浮動', d:{kind:'float', a:{nom:.28, up:0, lo:0, t:.03, mmc:false}, b:{nom:.28, up:0, lo:0, t:.03, mmc:false}, f:{nom:.25, up:0, lo:0}}},
-  {name:'公表例 固定', d:{kind:'fixed', a:{nom:.28, up:.01, lo:0, t:.0125, mmc:true}, b:{t:.0125}, f:{nom:.25, up:.005, lo:-.005}}}
+  {name:'公表例 固定', d:{kind:'fixed', a:{nom:.28, up:.01, lo:0, t:.0125, mmc:true}, b:{t:.0125}, f:{nom:.25, up:.005, lo:-.005}}},
+  {name:'浮動 穴Aがボルトより細い', d:{kind:'float', a:{nom:10, up:0, lo:0, t:0, mmc:false}, b:{nom:11, up:0, lo:0, t:0, mmc:false}, f:{nom:10.1, up:0, lo:0}}},
+  {name:'浮動 穴Bの最小径がボルトの最大径より細い', d:{kind:'float', a:{nom:11, up:.1, lo:0, t:.2, mmc:true}, b:{nom:10, up:.3, lo:0, t:.1, mmc:true}, f:{nom:10.05, up:0, lo:-.1}}},
+  {name:'固定 穴Aがボルトより細い', d:{kind:'fixed', a:{nom:10, up:0, lo:0, t:0, mmc:false}, b:{t:0}, f:{nom:10.1, up:0, lo:0}}}
 ];
 {
   const r = E.makeRng(11), u = (a, b) => a + (b - a) * r(), q = v => Math.round(v * 1000) / 1000;

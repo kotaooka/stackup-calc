@@ -172,6 +172,8 @@ Calculation in the "Holes and bolt" tab (as diameters; H is the smallest hole si
 | Floating | (H<sub>A</sub> + H<sub>B</sub> − 2F) − (T<sub>A</sub> + T<sub>B</sub>) | The sum of the clearances of both holes absorbs both position tolerances. With equal holes, the same as the ASME Y14.5 Appendix B floating fastener formula T = H − F (per plate) |
 | Fixed | (H<sub>A</sub> − F) − (T<sub>A</sub> + T<sub>B</sub>) | Only the clearance of hole A absorbs both position tolerances. The same as the fixed fastener formula T<sub>1</sub> + T<sub>2</sub> = H − F |
 
+In both forms, when the smallest diameter of a hole the bolt passes through (holes A and B for floating, hole A for fixed) is smaller than the largest bolt diameter, the bolt does not fit even with zero position tolerance, so the result is "does not fit" and the allowed position tolerances are shown as "Not possible".
+
 ## Notes on use
 
 - The statistical results (RSS, modified RSS, Monte Carlo) assume that **items vary independently**. If some items vary together, such as parts made with the same mold or process, the actual range is wider than the statistical value. In that case, look at the worst case
@@ -201,8 +203,8 @@ GitHub Actions runs two kinds of tests on every push.
 For the "Holes and bolt" tab, `tests/verify.py` checks three things.
 
 - **Published examples**: floating (H = 0.28, F = 0.25 → position 0.03 per plate) and fixed (H = 0.28, F = 0.255 → total 0.025). The source is the examples in a public GD&T study guide (OpenExamPrep, ASME GDTP study guide)
-- **Exhaustive geometry**: for 16 random examples (floating and fixed), the hole and bolt sizes are set to their smallest and largest, the two hole centers are placed in 8 directions each on the circle of their tolerance zones, and a search in the plane checks whether there is a position where the bolt fits. All arrangements fit only when the engine's margin is 0 or more, and moving the position tolerance of hole A by ±0.002 from "current value + margin" switches between fit and no fit. This also covers the effect of Ⓜ
-- **State shown in the figures**: for 112 states, the fit verdict agrees with the same search, and the bolt drawn in the figures lies within the clearance of both holes
+- **Exhaustive geometry**: for 16 random examples (floating and fixed) and 3 examples where a hole's smallest diameter is smaller than the bolt's largest diameter, the hole and bolt sizes are set to their smallest and largest, the two hole centers are placed in 8 directions each on the circle of their tolerance zones, and a search in the plane checks whether there is a position where the bolt fits. All arrangements fit only when the engine's margin is 0 or more, and moving the position tolerance of hole A by ±0.002 from "current value + margin" switches between fit and no fit. This also covers the effect of Ⓜ
+- **State shown in the figures**: for 133 states, the fit verdict agrees with the same search, and the bolt drawn in the figures lies within the clearance of both holes
 - The tests are confirmed to catch errors: adding 0.01 to the floating formula makes 11 checks fail
 
 The English page (`docs/en/`) is checked by `tests/i18n.py` (every text has a translation and no Japanese is left) and by `tools/check-en.js`, which enters the same inputs in the Japanese and English pages and confirms the numbers match.
