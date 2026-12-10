@@ -88,15 +88,15 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .brand .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
 .brand .lang{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 9px;font-size:13px;color:inherit;text-decoration:none}
 .brand .lang:hover{border-color:var(--accent)}
-nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav.tabs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:0 0 auto;border:0;border-radius:0;background:none;color:var(--ink2);font-size:.92rem;padding:8px 12px 10px;cursor:pointer;border-bottom:3px solid transparent}
 nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
 nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .lead{color:var(--ink2);font-size:13px;margin:0 0 10px}
-.toolbar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap;align-items:center}
 .toolbar .sp{flex:1}
-button:disabled{opacity:.4;cursor:default}
+button:disabled,button.pri:disabled{color:var(--ink2);background:var(--bg);border-color:var(--line);border-style:dashed;cursor:default}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 10px}
 input,select,button{font:inherit;color:inherit}
@@ -107,21 +107,24 @@ button{border:1px solid var(--line);background:var(--surface);border-radius:6px;
 button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 button.sm{padding:3px 9px;font-size:13px}
 button.x{padding:4px 9px;color:var(--ink2)}
+button,select,input[type=text],input[type=number]{min-height:44px}
+button{min-width:44px}
+.brand .home,.brand .lang,.brand .theme{display:inline-flex;align-items:center;min-height:44px}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #notice{display:none;margin:0 0 12px;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);font-size:13px}
 #notice.on{display:flex;gap:10px;align-items:center}
 #sharePanel{margin:0 0 12px}
-#sharePanel .grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+#sharePanel .grid{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 /* 入力の行（寄与項目・ベクトル） */
 .it{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
 .it.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .it.flash{animation:flash 1s}
 @keyframes flash{0%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:transparent}}
-.it-h{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:6px;align-items:end}
-.it-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.it-h{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;align-items:end}
+.it-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .fld{display:block;min-width:0}
 .fld>span{display:block;font-size:11px;color:var(--ink2);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chk{display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:6px;grid-column:span 2}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px;grid-column:span 2}
 .it .err1{grid-column:1/-1;color:var(--ng);font-size:12px}
 .it .err1:empty{display:none}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -157,7 +160,7 @@ table.res .sub{font-size:12px;font-weight:400;color:var(--ink2)}
 .fig svg{display:block;width:100%;height:auto}
 .fig text{font-family:inherit}
 /* ブロック図のパレット */
-.palette{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .chip{border-radius:999px;padding:4px 11px;font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .chip.p{border-color:var(--accent);color:var(--accent)}
 .chip.n{border-color:var(--warn);color:var(--warn)}
@@ -171,7 +174,7 @@ table.res .sub{font-size:12px;font-weight:400;color:var(--ink2)}
 [data-drag=tip]{cursor:move}
 [data-drag=bmove]{cursor:grab}
 .h-ring{fill:var(--surface);stroke-width:2}
-details summary{cursor:pointer;font-size:13px;color:var(--ink2)}
+details summary{cursor:pointer;font-size:13px;color:var(--ink2);min-height:44px;padding-block:12px}
 details .note{margin-top:4px}
 /* 逆算・ケース比較の表 */
 table.tb{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
@@ -182,14 +185,15 @@ table.tb tr.cur td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .scroll{overflow-x:auto}
 table.tb.wide{min-width:600px}
 table.tb button{white-space:nowrap}
+table.tb .ops{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .alloc-s{font-size:13.5px;margin:6px 0}
 .alloc-s b{font-weight:600}
-.casebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px}
+.casebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
 /* 穴とボルト */
 .hgrp{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
 .hgrp h3{font-size:13px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
 .hgrp h3 i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
-.hgrp .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hgrp .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hgrp .chk{grid-column:auto;padding-bottom:4px}
 .hgrp.ca h3 i{color:var(--s1)}.hgrp.cb h3 i{color:var(--s2)}.hgrp.cf h3 i{color:var(--ink2);background:var(--bar2)}
 #hKind{max-width:100%;min-height:44px}
@@ -213,11 +217,11 @@ table.tb button{white-space:nowrap}
 #sec-hres table.res td.k{width:auto}
 /* 印刷用レポート（画面では非表示） */
 #report{display:none}
-.foot{max-width:1120px;margin:0 auto;padding:4px 16px 24px;font-size:.78rem;color:var(--muted)}
+.foot{max-width:1120px;margin:0 auto;padding:4px 16px 24px;font-size:.78rem;color:var(--ink2)}
 .foot a{color:inherit}
 .foot .support a{white-space:nowrap}
 @media (max-width:600px){
-  .it-h{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px}
+  .it-h{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
   .it-h .x{grid-column:3;grid-row:1;align-self:end}
   table.res .sub{display:block}
   table.res td.k{width:7.5em}
@@ -233,7 +237,7 @@ table.tb button{white-space:nowrap}
   .col-l,.col-r{display:block}
   .contrib .item{grid-template-columns:11em 1fr 7.5em}
   /* 入力の行を横1行に並べる（名称・種類・係数・分布・値3つ・削除） */
-  .it{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.6fr) minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 34px;gap:6px;align-items:end;padding:6px 8px;margin-bottom:6px}
+  .it{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,.6fr) minmax(0,1.2fr) repeat(3,minmax(0,1fr)) 44px;gap:8px;align-items:end;padding:6px 8px;margin-bottom:6px}
   .it-h,.it-b{display:contents}
   .it-h .x{grid-column:8;grid-row:1}
   .it .chk{grid-column:span 2}
@@ -477,7 +481,7 @@ table.tb button{white-space:nowrap}
 
   <section class="card no-hole" id="sec-cases">
     <h2>Case comparison</h2>
-    <div class="casebar"><input type="text" id="caseName" placeholder="Case name (e.g. Before, Option A)"><button id="caseSave" class="pri">Save current inputs</button></div>
+    <div class="casebar"><input type="text" id="caseName" aria-label="Case name" placeholder="Case name (e.g. Before, Option A)"><button id="caseSave" class="pri">Save current inputs</button></div>
     <div id="casesBox"></div>
   </section>
   </div>
@@ -863,7 +867,7 @@ window.I18N_EN = {
  "Cpk {0}、ワーストケース{1} 〜 {2}（規格{3} 〜 {4}）": "Cpk {0}, worst case {1} to {2} (limits {3} to {4})",
  "Cpkが1未満": "Cpk is below 1",
  "Cpk指定": "From Cpk",
- "Cpk指定：平均のずれ（公差中心からの平均の位置、符号付き）を入れると、σ ＝（半幅 − |ずれ|）/（3×Cpk）として計算する。ずれ0は工程が中心にある場合。": "From Cpk: enter the mean shift (the signed position of the mean from the tolerance center), and σ = (half width − |shift|) / (3 × Cpk). A shift of 0 means the process is centered.",
+ "Cpk指定：平均のずれ（公差中心からの平均の位置、符号付き）を入れると、σ ＝（半幅 − |ずれ|）/（3×Cpk）として計算します。ずれ0は工程が中心にある場合です。": "From Cpk: enter the mean shift (the signed position of the mean from the tolerance center), and σ = (half width − |shift|) / (3 × Cpk). A shift of 0 means the process is centered.",
  "JSONで書き出し": "Export JSON",
  "JSONを読み込む": "Import JSON",
  "QC Workbench（ツール一覧）へ戻る": "Back to QC Workbench (tool list)",
@@ -877,7 +881,7 @@ window.I18N_EN = {
  "{0}の寄与": "Contribution to {0}",
  "{0}・{1}": "{0}, {1}",
  "{0}回（乱数の種1）": "{0} runs (seed 1)",
- "{0}行目は入力に不備があるため計算から外している": "Rows with invalid input are excluded from the calculation: {0}",
+ "{0}行目は入力に不備があるため計算から外しています": "Rows with invalid input are excluded from the calculation: {0}",
  "{0}（{1}）": "{0} ({1})",
  "{0}（公差域の半径 {1}）": "{0} (zone radius {1})",
  "{0}（分散の割合）": "{0} (share of variance)",
@@ -907,7 +911,7 @@ window.I18N_EN = {
  "　係数{0}": " · coef. {0}",
  "　感度{0} / {1}": " · sensitivity {0} / {1}",
  "、": ", ",
- "「{0}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。": "Loaded “{0}”. Use Undo to return to the inputs before loading.",
+ "「{0}」を呼び出しました。呼び出す前の入力には「元に戻す」で戻れます。": "Loaded “{0}”. Use Undo to return to the inputs before loading.",
  "「穴とボルト」のタブはレポート印刷に対応していません。ほかのタブで印刷してください。": "The Holes and bolt tab does not support report printing. Print from another tab.",
  "このベクトルを削除": "Delete this vector",
  "この案を反映": "Apply this option",
@@ -922,12 +926,13 @@ window.I18N_EN = {
  "アーム": "Arm",
  "ケース": "Case",
  "ケース{0}": "Case {0}",
- "ケース{0}件を一覧に追加した。": "Cases added to the list: {0}. ",
- "ケース「{0}」を削除しますか？（元に戻せない）": "Delete case “{0}”? This cannot be undone.",
+ "ケース{0}件を一覧に追加しました。": "Cases added to the list: {0}. ",
+ "ケース「{0}」を削除しますか？（元に戻せません）": "Delete case “{0}”? This cannot be undone.",
  "ケースの比較": "Case comparison",
+ "ケース名": "Case name",
  "ケース名（例：対策前、案A）": "Case name (e.g. Before, Option A)",
  "コピー": "Copy",
- "コピーした": "Copied",
+ "コピーしました": "Copied",
  "サイズの上の許容差": "Size upper",
  "サイズの上の許容差が下より小さい": "The size upper deviation is less than the lower deviation",
  "サイズの下の許容差": "Size lower",
@@ -937,12 +942,12 @@ window.I18N_EN = {
  "パネル": "Panel",
  "パネル端": "Panel edge",
  "ファイルに保存": "Save to file",
- "ファイルを読み込んだ。": "Loaded the file. ",
+ "ファイルを読み込みました。": "Loaded the file. ",
  "ブラケット": "Bracket",
  "ベクトル": "Vectors",
  "ベクトル{0}": "Vector {0}",
- "ベクトルの先の○をドラッグすると、長さと角度が変わる。": "Drag the ○ at the tip of a vector to change its length and angle.",
- "ベクトルをすべて消した。「元に戻す」で戻せる。": "Cleared all vectors. Use Undo to restore them.",
+ "ベクトルの先の○をドラッグすると、長さと角度が変わります。": "Drag the ○ at the tip of a vector to change its length and angle.",
+ "ベクトルをすべて消しました。「元に戻す」で戻せます。": "Cleared all vectors. Use Undo to restore them.",
  "ベクトル図": "Vector diagram",
  "ボルト": "Bolt",
  "ボルトの仕上がり径": "Actual bolt size",
@@ -952,14 +957,14 @@ window.I18N_EN = {
  "ボルト（当たる）": "Bolt (interferes)",
  "モンテカルロ": "Monte Carlo",
  "モンテカルロ99.73%": "Monte Carlo 99.73 %",
- "モンテカルロと正規近似の規格外れ率が大きく違う。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れている。モンテカルロの値を優先して判断する。": "The out-of-spec rates from Monte Carlo and the normal approximation differ widely. Uniform distributions, assembly float, or 2D nonlinearity make the output non-normal. Base your judgment on the Monte Carlo value.",
+ "モンテカルロと正規近似の規格外れ率が大きく違います。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れています。モンテカルロの値を優先して判断してください。": "The out-of-spec rates from Monte Carlo and the normal approximation differ widely. Uniform distributions, assembly float, or 2D nonlinearity make the output non-normal. Base your judgment on the Monte Carlo value.",
  "モンテカルロの回数": "Monte Carlo runs",
- "モンテカルロは入力が止まってから別スレッドで計算する（入力中は表の値が「計算中」になる）。統計（±3σ）は、各項目の分布から求めたσに感度係数を掛けて二乗和平方根をとったもの（全項目が正規分布なら従来のRSSと一致）。補正RSSは従来のRSSに1.5を掛けたもの（Bender）。乱数の種は固定している。": "Monte Carlo runs in a separate thread after you stop typing (while you type, the table shows “Calculating”). Statistical (±3σ) is the root sum square of each item's σ, found from its distribution and multiplied by its sensitivity (equal to conventional RSS when all items are normal). Modified RSS is conventional RSS multiplied by 1.5 (Bender). The random seed is fixed.",
+ "モンテカルロは入力が止まってから別スレッドで計算します（入力中は表の値が「計算中」になります）。統計（±3σ）は、各項目の分布から求めたσに感度係数を掛けて二乗和平方根をとったものです（全項目が正規分布なら従来のRSSと一致）。補正RSSは従来のRSSに1.5を掛けたものです（Bender）。乱数の種は固定しています。": "Monte Carlo runs in a separate thread after you stop typing (while you type, the table shows “Calculating”). Statistical (±3σ) is the root sum square of each item's σ, found from its distribution and multiplied by its sensitivity (equal to conventional RSS when all items are normal). Modified RSS is conventional RSS multiplied by 1.5 (Bender). The random seed is fixed.",
  "レポート印刷": "Print report",
  "ワーストケース": "Worst case",
  "ワーストケースで規格内": "Worst case within limits",
  "ワーストケース・RSS・補正RSS・モンテカルロ": "Worst case, RSS, modified RSS, Monte Carlo",
- "ワーストケース・統計（RSS）・補正RSS・モンテカルロで寸法チェーンを評価します。単位はmmと °。計算は端末内だけで行います。": "Evaluates a dimension chain by worst case, statistical (RSS), modified RSS, and Monte Carlo methods. Units are mm and degrees. Your data and files never leave this device.",
+ "ワーストケース・統計（RSS）・補正RSS・モンテカルロで寸法チェーンを評価します。単位はmmと °です。計算は端末内だけで行います。": "Evaluates a dimension chain by worst case, statistical (RSS), modified RSS, and Monte Carlo methods. Units are mm and degrees. Your data and files never leave this device.",
  "ワーストケース・統計（RSS）・補正RSS・モンテカルロで寸法チェーンを評価する公差積み上げ計算。1次元（感度係数・幾何公差）と2次元ベクトルループに対応": "Evaluates dimension chains by worst case, statistical (RSS), modified RSS, and Monte Carlo methods. Supports 1D stacks with sensitivities and geometric tolerances, and 2D vector loops.",
  "ワーストケース（|係数|×半幅 の割合）": "Worst case (share of |coef.| × half width)",
  "ワーストケース：各項目の |係数|×公差の半幅 の和（2次元は感度係数による線形近似）。統計：各項目の分布から求めたσに係数を掛けた二乗和平方根（正規分布の項目は公差＝±3σ）。判定：全部品が公差内である前提でワーストケースが規格内なら合格、統計（モンテカルロの0.135〜99.865%、なければ ±3σ）で規格内なら条件付き、それ以外は不合格。": "Worst case: the sum of |coef.| × half tolerance width over all items (2D uses a linear approximation with sensitivities). Statistical: the root sum square of each item's σ, found from its distribution and multiplied by its coefficient (for normal items, tolerance = ±3σ). Verdict: Pass if the worst case is within the limits, assuming all parts are within tolerance; Conditional if the statistical range (Monte Carlo 0.135 % to 99.865 %, or ±3σ without Monte Carlo) is within the limits; otherwise Fail.",
@@ -983,15 +988,15 @@ window.I18N_EN = {
  "位置度に使えるすき間 H<sub>A</sub> + H<sub>B</sub> − 2F": "Clearance available for position H<sub>A</sub> + H<sub>B</sub> − 2F",
  "位置度に使えるすき間 H<sub>A</sub> − F": "Clearance available for position H<sub>A</sub> − F",
  "位置度の公差域": "Position tolerance zone",
- "位置度：φtを ±t/2として積む。Ⓜ を付けると、サイズの公差幅だけボーナス公差が加わる（最悪値は ±(t＋サイズ公差幅)/2）。統計計算ではサイズを公差の中央を中心とする正規分布、位置のずれを円内に一様（または正規）とみなす。": "Position: φt is stacked as ±t/2. With Ⓜ, a bonus tolerance equal to the size tolerance width is added (the worst case is ±(t + size tolerance width)/2). The statistical calculation takes the size as normally distributed about the middle of its tolerance, and the position error as uniform (or normal) within the circle.",
+ "位置度：φtを ±t/2として積みます。Ⓜ を付けると、サイズの公差幅だけボーナス公差が加わります（最悪値は ±(t＋サイズ公差幅)/2）。統計計算ではサイズを公差の中央を中心とする正規分布、位置のずれを円内に一様（または正規）とみなします。": "Position: φt is stacked as ±t/2. With Ⓜ, a bonus tolerance equal to the size tolerance width is added (the worst case is ±(t + size tolerance width)/2). The statistical calculation takes the size as normally distributed about the middle of its tolerance, and the position error as uniform (or normal) within the circle.",
  "余裕（直径）": "Margin (diameter)",
  "作成：{0}　計算の種類：{1}　モンテカルロ：{2}": "Created: {0} · Calculation type: {1} · Monte Carlo: {2}",
  "例を読み込む": "Load example",
  "係数": "Coef.",
  "係数・感度": "Coef. / sensitivity",
- "保存データが壊れていたため、初期状態に戻した。": "The saved data was corrupted, so the inputs were reset.",
- "保存データのうち読めない項目{0}件を外した。": "Unreadable items in the saved data were removed: {0}.",
- "保存データを読み込めなかったため、初期状態に戻した。": "The saved data could not be loaded, so the inputs were reset.",
+ "保存データが壊れていたため、初期状態に戻しました。": "The saved data was corrupted, so the inputs were reset.",
+ "保存データのうち読めない項目{0}件を外しました。": "Unreadable items in the saved data were removed: {0}.",
+ "保存データを読み込めなかったため、初期状態に戻しました。": "The saved data could not be loaded, so the inputs were reset.",
  "倍率": "Factor",
  "値": "Value",
  "元に戻す（Ctrl+Z）": "Undo (Ctrl+Z)",
@@ -1000,28 +1005,28 @@ window.I18N_EN = {
  "入力の決まり": "Input rules",
  "入力を消す": "Clear inputs",
  "入力を直すと、結果と図が出ます。": "Fix the inputs to see the results and figures.",
- "入力内容とケースの一覧は、この端末のブラウザに自動保存される。": "Your inputs and the case list are saved in this browser automatically.",
- "入力内容（ケースの一覧を除く）がすべてURLの「#」以降に入っている。この部分はサーバーに送られず、開いた人のブラウザ内だけで読み込まれる。": "All inputs (except the case list) are stored in the URL after the “#”. That part is not sent to any server; it is read only in the browser of the person who opens it.",
- "全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立する。": "The target is met by tightening all tolerances to <b>×{0}</b> ({1} %).",
- "全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立する。": "The target is still met with all tolerances widened up to <b>×{0}</b> ({1} %).",
- "全項目の公差を10倍以上に広げても成立する。": "The target is still met with all tolerances widened 10 times or more.",
+ "入力内容とケースの一覧は、この端末のブラウザに自動保存されます。": "Your inputs and the case list are saved in this browser automatically.",
+ "入力内容（ケースの一覧を除く）がすべてURLの「#」以降に入っています。この部分はサーバーに送られず、開いた人のブラウザ内だけで読み込まれます。": "All inputs (except the case list) are stored in the URL after the “#”. That part is not sent to any server; it is read only in the browser of the person who opens it.",
+ "全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立します。": "The target is met by tightening all tolerances to <b>×{0}</b> ({1} %).",
+ "全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立します。": "The target is still met with all tolerances widened up to <b>×{0}</b> ({1} %).",
+ "全項目の公差を10倍以上に広げても成立します。": "The target is still met with all tolerances widened 10 times or more.",
  "公差中心": "Tolerance center",
  "公差値t": "Tolerance t",
  "公差値が負": "The tolerance is negative",
- "公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。": "Parts out of tolerance are expected, so no pass verdict is given on the worst case.",
+ "公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていません。": "Parts out of tolerance are expected, so no pass verdict is given on the worst case.",
  "公差積み上げ": "Stack-up",
  "公差積み上げ計算": "Tolerance Stack-up Calculator",
  "公差積み上げ計算 レポート": "Tolerance stack-up report",
  "公差積み上げ計算（公差解析）｜ワーストケース・RSS・モンテカルロ": "Tolerance Stack-up Calculator | Worst Case, RSS, Monte Carlo",
  "公差積み上げ計算：ワーストケース、RSS、モンテカルロ、幾何公差、2次元ベクトルループ": "Tolerance Stack-up Calculator: worst case, RSS, Monte Carlo, geometric tolerances, 2D vector loops",
  "共有URL": "Share URL",
- "共有URLの内容を読み込んだ。読み込む前の入力には「元に戻す」で戻れる。": "Loaded the shared URL. Use Undo to return to the inputs before loading.",
- "共有URLを読み込めなかった（URLが途中で切れている可能性がある）。": "Could not load the shared URL (it may be cut off).",
+ "共有URLの内容を読み込みました。読み込む前の入力には「元に戻す」で戻れます。": "Loaded the shared URL. Use Undo to return to the inputs before loading.",
+ "共有URLを読み込めませんでした（URLが途中で切れている可能性があります）。": "Could not load the shared URL (it may be cut off).",
  "円内一様": "Uniform in circle",
  "出力": "Output",
  "出力1": "Output 1",
  "出力1の名前": "Output 1 name",
- "出力1は、目標点から見た終点の「測定方向」成分（すき間など）、出力2はそれと直交する成分（段差など）。感度係数は中心値のまわりで数値微分して求め、ワーストケースと統計はその線形近似で、モンテカルロは非線形のまま計算する。": "Output 1 is the component of the end point along the measurement direction, seen from the target point (such as a gap). Output 2 is the component perpendicular to it (such as a step). Sensitivities are found by numerical differentiation around the nominal values. Worst case and statistical results use this linear approximation; Monte Carlo keeps the nonlinearity.",
+ "出力1は、目標点から見た終点の「測定方向」成分（すき間など）、出力2はそれと直交する成分（段差など）です。感度係数は中心値のまわりで数値微分して求め、ワーストケースと統計はその線形近似で、モンテカルロは非線形のまま計算します。": "Output 1 is the component of the end point along the measurement direction, seen from the target point (such as a gap). Output 2 is the component perpendicular to it (such as a step). Sensitivities are found by numerical differentiation around the nominal values. Worst case and statistical results use this linear approximation; Monte Carlo keeps the nonlinearity.",
  "出力2": "Output 2",
  "出力2の分布と規格": "Output 2: distribution and limits",
  "出力2の名前": "Output 2 name",
@@ -1030,14 +1035,14 @@ window.I18N_EN = {
  "出力の分布と規格": "Output: distribution and limits",
  "出力の設定": "Output settings",
  "出力（すき間）": "Output (gap)",
- "出力（すき間）＝ Σ係数 × 項目の値。すき間を大きくする寸法は係数 ＋1、小さくする寸法は −1。てこ比や角度で効き方が変わる場合は、その比を係数に入れる（例：0.5、−1.2）。下の許容差は符号付きで入れる。": "Output (gap) = Σ coefficient × item value. A dimension that increases the gap has a coefficient of +1, and one that decreases it has −1. When a lever ratio or an angle changes the effect, enter that ratio as the coefficient (e.g. 0.5, −1.2). Enter the lower deviation with its sign.",
+ "出力（すき間）＝ Σ係数 × 項目の値です。すき間を大きくする寸法は係数 ＋1、小さくする寸法は −1 にします。てこ比や角度で効き方が変わる場合は、その比を係数に入れてください（例：0.5、−1.2）。下の許容差は符号付きで入れます。": "Output (gap) = Σ coefficient × item value. A dimension that increases the gap has a coefficient of +1, and one that decreases it has −1. When a lever ratio or an angle changes the effect, enter that ratio as the coefficient (e.g. 0.5, −1.2). Enter the lower deviation with its sign.",
  "分布": "Distribution",
  "判定": "Verdict",
  "削除": "Delete",
  "前から": "From previous",
  "前のベクトルから": "From previous vector",
  "原点": "Origin",
- "原点からベクトルを順につなぐ。角度はx軸から反時計回り（°）。「前から」を選ぶと、前のベクトルの向きからの相対角度になる。": "Vectors are joined in order from the origin. Angles are measured counterclockwise from the x-axis (°). With “From previous”, the angle is relative to the direction of the previous vector.",
+ "原点からベクトルを順につなぎます。角度はx軸から反時計回り（°）です。「前から」を選ぶと、前のベクトルの向きからの相対角度になります。": "Vectors are joined in order from the origin. Angles are measured counterclockwise from the x-axis (°). With “From previous”, the angle is relative to the direction of the previous vector.",
  "反映": "Apply",
  "取付穴の位置度": "Mounting hole position",
  "合格": "Pass",
@@ -1057,12 +1062,12 @@ window.I18N_EN = {
  "実測（平均・σ）": "Measured (mean, σ)",
  "寄与率": "Contribution",
  "寄与項目": "Contributors",
- "寄与項目をすべて消した。「元に戻す」で戻せる。": "Cleared all contributors. Use Undo to restore them.",
+ "寄与項目をすべて消しました。「元に戻す」で戻せます。": "Cleared all contributors. Use Undo to restore them.",
  "寸法": "Dimension",
- "対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。": "Save inputs, such as before and after a countermeasure, to compare them side by side here. Cases are saved in this browser (Undo does not apply to them).",
+ "対策前・対策後のように入力を保存しておくと、ここに並べて比べられます。ケースはこの端末のブラウザに保存されます（元に戻すの対象外）。": "Save inputs, such as before and after a countermeasure, to compare them side by side here. Cases are saved in this browser (Undo does not apply to them).",
  "対象外（固定として計算）：{0}": "Excluded (calculated as fixed): {0}",
  "干渉": "Interference",
- "平均が規格の中心から{0}ずれている。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなる。": "The mean is off the center of the limits by {0}. Shifting it by {1}, for example with a nominal value, centers it and loosens the required tolerances.",
+ "平均が規格の中心から{0}ずれています。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなります。": "The mean is off the center of the limits by {0}. Shifting it by {1}, for example with a nominal value, centers it and loosens the required tolerances.",
  "平均のずれ": "Mean shift",
  "平均のずれが公差の半幅以上（Cpkが定義できない）": "The mean shift is half the tolerance width or more (Cpk cannot be defined)",
  "必要な公差の逆算": "Tolerance allocation",
@@ -1073,7 +1078,7 @@ window.I18N_EN = {
  "指示した位置度の合計 T<sub>A</sub> + T<sub>B</sub>": "Specified position tolerances T<sub>A</sub> + T<sub>B</sub>",
  "数値が未入力か、正しくありません。": "A value is missing or invalid.",
  "数値が未入力または不正": "A value is missing or invalid",
- "新しい版を取り込んだ。開き直すと反映される。": "A new version was downloaded. Reopen the page to use it.",
+ "新しい版を取り込みました。開き直すと反映されます。": "A new version was downloaded. Reopen the page to use it.",
  "最小径が 0 以下になっています。": "The smallest size is 0 or less.",
  "最悪の状態に戻す": "Back to the worst case",
  "最悪の状態：穴Aは最小径、ボルトは最大径で、2 つの穴の中心が公差域の端で逆向きにずれたとき。ボルトは板Bの穴の軸にあるので、板Aの穴のすき間（H<sub>A</sub> − F）で 2 つの位置度を吸収します（ASME Y14.5 の固定ファスナーの式 T<sub>1</sub> + T<sub>2</sub> = H − F と同じ考え方）。": "Worst case: hole A at its smallest size, the bolt at its largest, and the two hole centers at opposite edges of their tolerance zones. The bolt lies on the axis of the hole in plate B, so the clearance of hole A (H<sub>A</sub> − F) must absorb both position tolerances (the same idea as the ASME Y14.5 fixed fastener formula T<sub>1</sub> + T<sub>2</sub> = H − F).",
@@ -1103,8 +1108,8 @@ window.I18N_EN = {
  "現在": "Current",
  "現在の入力": "Current inputs",
  "現在の入力を保存": "Save current inputs",
- "現状では目標（{0}）を満たしていない。": "The current inputs do not meet the target ({0}).",
- "現状で目標（{0}）を満たしている。": "The current inputs meet the target ({0}).",
+ "現状では目標（{0}）を満たしていません。": "The current inputs do not meet the target ({0}).",
+ "現状で目標（{0}）を満たしています。": "The current inputs meet the target ({0}).",
  "現状：{0}": "Current: {0}",
  "目標": "Target",
  "目標のCpk": "Target Cpk",
@@ -1135,20 +1140,20 @@ window.I18N_EN = {
  "穴とボルト（位置度）": "Holes and bolt (position)",
  "穴の基準径": "Hole nominal size",
  "立体図": "3D view",
- "立体図（矢印キーで回せる）": "3D view (rotate with the arrow keys)",
+ "立体図（矢印キーで回せます）": "3D view (rotate with the arrow keys)",
  "等分したときの各値": "Each, when split equally",
  "組付けの遊び": "Assembly float",
- "組付けの遊び：穴と軸（ボルト）のすき間の範囲で一様にずれるとみなす（1方向。丸穴とピンでは実際より大きめに出る＝安全側）。治具で片側に寄せて組む場合は実態と合わない。": "Assembly float: the part is taken to shift uniformly within the clearance between the hole and the shaft (bolt), in one direction. For a round hole and pin, this overestimates the shift, which is on the safe side. It does not match parts that are pushed to one side with a fixture during assembly.",
+ "組付けの遊び：穴と軸（ボルト）のすき間の範囲で一様にずれるとみなします（1方向。丸穴とピンでは実際より大きめに出る＝安全側）。治具で片側に寄せて組む場合は実態と合いません。": "Assembly float: the part is taken to shift uniformly within the clearance between the hole and the shaft (bolt), in one direction. For a round hole and pin, this overestimates the shift, which is on the safe side. It does not match parts that are pushed to one side with a fixture during assembly.",
  "結果": "Results",
  "統計": "Stat.",
  "統計 ±3σ": "Statistical ±3σ",
  "統計の寄与": "Statistical contribution",
  "統計（分散の割合）": "Statistical (share of variance)",
- "緑の規格線を左右にドラッグすると、下限・上限が変わる。": "Drag the green limit lines sideways to change the LSL and USL.",
+ "緑の規格線を左右にドラッグすると、下限・上限が変わります。": "Drag the green limit lines sideways to change the LSL and USL.",
  "締結の形": "Fastener type",
  "締結の遊び": "Fastener float",
  "行わない": "Off",
- "行を左右にドラッグすると、その項目の公差幅が変わる（公差域の中心は保ったまま）。": "Drag a row sideways to change that item's tolerance width (the center of the tolerance zone stays the same).",
+ "行を左右にドラッグすると、その項目の公差幅が変わります（公差域の中心は保ったまま）。": "Drag a row sideways to change that item's tolerance width (the center of the tolerance zone stays the same).",
  "表示テーマを切り替え": "Switch theme",
  "表示倍率": "Magnification",
  "表示倍率は、穴の中心のずれと、穴とボルトのすき間だけを拡大します（ボルトの太さは実寸）。拡大しても、通るか当たるかの見え方は変わりません。": "Magnification enlarges only the hole-center offsets and the clearance between holes and bolt (the bolt diameter stays at true scale). Whether the bolt fits or interferes looks the same at any magnification.",
@@ -1158,7 +1163,7 @@ window.I18N_EN = {
  "補正RSS ×1.5": "Modified RSS ×1.5",
  "規格外れ率<br>MC / 正規": "Out of spec<br>MC / normal",
  "規格外れ率MC / 正規近似": "Out of spec, MC / normal approx.",
- "規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。": "Enter the specification limits (LSL, USL) to calculate the tolerances needed to meet the target.",
+ "規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算します。": "Enter the specification limits (LSL, USL) to calculate the tolerances needed to meet the target.",
  "規格（任意）": "Specification limits (optional)",
  "規格：{0}": "Limits: {0}",
  "角度": "Angle",
@@ -1169,29 +1174,29 @@ window.I18N_EN = {
  "角度の基準": "Angle reference",
  "角度（°）": "Angle (°)",
  "計算できなかった：{0}": "Could not calculate: {0}",
- "計算できる入力がない。": "There are no inputs to calculate.",
- "計算できる項目がない": "No items to calculate",
+ "計算できる入力がありません。": "There are no inputs to calculate.",
+ "計算できる項目がありません": "No items to calculate",
  "計算の前提": "Assumptions",
  "計算の種類": "Calculation type",
  "計算の設定": "Calculation settings",
  "計算中…": "Calculating…",
  "許される位置度": "Allowed position tolerance",
- "読み込む前の入力には「元に戻す」で戻れる。": "Use Undo to return to the inputs before loading.",
- "読み込めない形式のファイルだった。": "The file is in a format that cannot be read.",
- "読めない項目{0}件を外した。": "Unreadable items removed: {0}. ",
- "調整できる項目がない（実測分布と組付けの遊びは対象外）。": "No items can be adjusted (measured distributions and assembly float are excluded).",
+ "読み込む前の入力には「元に戻す」で戻れます。": "Use Undo to return to the inputs before loading.",
+ "読み込めない形式のファイルでした。": "The file is in a format that cannot be read.",
+ "読めない項目{0}件を外しました。": "Unreadable items removed: {0}. ",
+ "調整できる項目がありません（実測分布と組付けの遊びは対象外）。": "No items can be adjusted (measured distributions and assembly float are excluded).",
  "軸 上の許容差": "Shaft upper",
  "軸 下の許容差": "Shaft lower",
  "軸の傾き（直角度）・突出公差域Ⓟ・ねじの遊びは扱いません。板厚は図にだけ使います。": "Axis tilt (perpendicularity), the projected tolerance zone Ⓟ and thread play are not handled. Plate thickness is used only in the figure.",
  "軸・ボルト 基準寸法": "Shaft nominal",
  "輪郭度など": "Profile, etc.",
- "輪郭度など：公差値tを ±t/2のずれとして積む（面の輪郭度・平面度・直角度などを1方向のずれに換算）。公差域を片側に寄せる指示（UZ）は、種類を「寸法」にして基準寸法0、上下の許容差に片寄った値を入れる。": "Profile, etc.: the tolerance t is stacked as a shift of ±t/2 (profile of a surface, flatness, perpendicularity, and so on, converted to a shift in one direction). For an unequally disposed zone (UZ), set the type to “Dimension” with a nominal of 0 and enter the offset values as the upper and lower deviations.",
- "逆算の結果を公差に反映した。「元に戻す」で戻せる。": "Applied the allocation result to the tolerances. Use Undo to revert.",
- "逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。": "Allocation uses the normal approximation (statistical ±3σ) and the worst case, not Monte Carlo. The centers of the tolerance zones do not change. Applied tolerances are rounded down to 0.001. For position, only φt changes; the size tolerance that gives the bonus tolerance does not.",
+ "輪郭度など：公差値tを ±t/2のずれとして積みます（面の輪郭度・平面度・直角度などを1方向のずれに換算）。公差域を片側に寄せる指示（UZ）は、種類を「寸法」にして基準寸法0、上下の許容差に片寄った値を入れてください。": "Profile, etc.: the tolerance t is stacked as a shift of ±t/2 (profile of a surface, flatness, perpendicularity, and so on, converted to a shift in one direction). For an unequally disposed zone (UZ), set the type to “Dimension” with a nominal of 0 and enter the offset values as the upper and lower deviations.",
+ "逆算の結果を公差に反映しました。「元に戻す」で戻せます。": "Applied the allocation result to the tolerances. Use Undo to revert.",
+ "逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていません。公差域の中心は変えません。反映すると公差は0.001単位に切り捨てます。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えません。": "Allocation uses the normal approximation (statistical ±3σ) and the worst case, not Monte Carlo. The centers of the tolerance zones do not change. Applied tolerances are rounded down to 0.001. For position, only φt changes; the size tolerance that gives the bonus tolerance does not.",
  "遊び": "Float",
  "部品A幅": "Part A width",
  "部品B幅": "Part B width",
- "部品をドラッグして図に置くと追加される（押すだけなら末尾に追加）。ブロックは左右で並べ替え、上下の段へ移すと係数の符号が反転する。右端の○で基準寸法、下の内訳の行で公差、緑の線で規格を変えられる。ブロックを押すと入力欄に移る。": "Drag a part onto the diagram to add it (click to add it at the end). Drag blocks sideways to reorder them; moving a block to the other row flips the sign of its coefficient. Drag the ○ at the right end to change the nominal, a breakdown row below to change the tolerance, and the green lines to change the limits. Click a block to jump to its input.",
+ "部品をドラッグして図に置くと追加されます（押すだけなら末尾に追加）。ブロックは左右で並べ替え、上下の段へ移すと係数の符号が反転します。右端の○で基準寸法、下の内訳の行で公差、緑の線で規格を変えられます。ブロックを押すと入力欄に移ります。": "Drag a part onto the diagram to add it (click to add it at the end). Drag blocks sideways to reorder them; moving a block to the other row flips the sign of its coefficient. Drag the ○ at the right end to change the nominal, a breakdown row below to change the tolerance, and the green lines to change the limits. Click a block to jump to its input.",
  "長さ": "Length",
  "長さ 上の許容差": "Length upper",
  "長さ 下の許容差": "Length lower",
@@ -1205,10 +1210,10 @@ window.I18N_EN = {
  "（Cpk {0}）": " (Cpk {0})",
  "（±{0}）": " (±{0})",
  "（σ {0}）": " (σ {0})",
- "（モンテカルロの結果で変わることがある）": " (may change with the Monte Carlo result)",
+ "（モンテカルロの結果で変わることがあります）": " (may change with the Monte Carlo result)",
  "（効きやすい順）": " (most effective first)",
  "（平均{0}、σ {1}）": " (mean {0}, σ {1})",
- "（読めない項目{0}件を外した）": " (Unreadable items removed: {0})",
+ "（読めない項目{0}件を外しました）": " (Unreadable items removed: {0})",
  "＋ ベクトル": "+ Vector",
  "＋ 位置度": "+ Position",
  "＋ 寸法": "+ Dimension",
@@ -1219,7 +1224,7 @@ window.I18N_EN = {
  "＋ 輪郭度など": "+ Profile, etc.",
  "＋側の寸法をここに置く": "Place + dimensions here",
  "：": ": ",
- "：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。": ": the target is not reached even with all adjustable tolerances at 0. The cause is the excluded items (measured distributions, assembly float) or the position of the mean."
+ "：調整できる項目の公差をすべて0にしても届きません。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因です。": ": the target is not reached even with all adjustable tolerances at 0. The cause is the excluded items (measured distributions, assembly float) or the position of the mean."
 };
 (function (root) {
   const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'ja';
@@ -1466,8 +1471,8 @@ function renderSpec(){
   const names = outNames();
   $('specBox').innerHTML = specArr().map((sp, o) =>
     `<div class="spec-o">${names.length > 1 ? `<div>${esc(names[o])}</div>` : ''}
-     <div class="grid2"><div><label>${T('下限')}</label><input type="number" step="any" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
-     <div><label>${T('上限')}</label><input type="number" step="any" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
+     <div class="grid2"><div><label for="spec${o}min">${T('下限')}</label><input type="number" step="any" id="spec${o}min" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
+     <div><label for="spec${o}max">${T('上限')}</label><input type="number" step="any" id="spec${o}max" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
 }
 function syncSettings(){
   $('mcn').value = String(state.n);
@@ -1531,8 +1536,8 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addItem(b
 $('addVec').onclick = () => { state.d2.vecs.push({name:'', ln:10, lup:0.05, llo:-0.05, an:0, aup:0.1, alo:-0.1, rel:true, dist:'normal'}); commit(); save(); renderInputs(); calc(); };
 $('sample1').onclick = () => { state.d1 = clone(SAMPLE1); sel = null; commit(); save(); renderInputs(); calc(); };
 $('sample2').onclick = () => { state.d2 = clone(SAMPLE2); commit(); save(); renderInputs(); calc(); };
-$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice(T('寄与項目をすべて消した。「元に戻す」で戻せる。')); };
-$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice(T('ベクトルをすべて消した。「元に戻す」で戻せる。')); };
+$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice(T('寄与項目をすべて消しました。「元に戻す」で戻せます。')); };
+$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice(T('ベクトルをすべて消しました。「元に戻す」で戻せます。')); };
 $('specBox').addEventListener('input', e => {
   const el = e.target; specArr()[+el.dataset.o][el.dataset.s] = el.value === '' ? null : Number(el.value); save(); commitLater(); calc();
 });
@@ -1679,7 +1684,7 @@ function calc(){
     const data = state.mode === '1d' ? state.d1 : state.d2;
     if (state.mode === '1d') markRows($('items'), state.d1.items, checkItem); else markRows($('vecs'), state.d2.vecs, checkVec);
     const p = prepare(state.mode, data);
-    $('rowErr').textContent = p.errs.length ? T('{0}行目は入力に不備があるため計算から外している', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y))) : '';
+    $('rowErr').textContent = p.errs.length ? T('{0}行目は入力に不備があるため計算から外しています', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y))) : '';
     const names = outNames();
     $('dfigT0').textContent = T('{0}の分布と規格', names[0]);
     $('dfigT1').textContent = T('{0}の分布と規格', names[1] || '');
@@ -1754,13 +1759,13 @@ function renderResults(){
   h += rows.map(([k, f, cls]) => `<tr${cls ? ` class="${cls}"` : ''}><td class="k">${k}</td>${col(f)}</tr>`).join('');
   h += '</tbody></table>';
   outs.forEach((o, i) => {
-    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + T('　') : ''}${VERDICT[o.verdict]}${pend ? `<span class="pending">${T('（モンテカルロの結果で変わることがある）')}</span>` : ''}</div>`;
+    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + T('　') : ''}${VERDICT[o.verdict]}${pend ? `<span class="pending">${T('（モンテカルロの結果で変わることがあります）')}</span>` : ''}</div>`;
   });
   const src = last.p.mode === '1d' ? last.p.items : last.p.vecs;
   const ws = (outs[0].warns || []).map((w, k) => w ? T('{0}：{1}', esc(src[k].name), w === 'meas' ? T('実測の平均±3σが公差域からはみ出す') : T('Cpkが1未満')) : null).filter(Boolean);
-  if (ws.length) h += `<div class="warnbox">${T('公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。')}<br>${ws.join('<br>')}</div>`;
+  if (ws.length) h += `<div class="warnbox">${T('公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていません。')}<br>${ws.join('<br>')}</div>`;
   const nonNormal = !pend && outs.some(o => o.mc && o.ppmNormal !== null && o.mc.ppm !== null && Math.abs(o.mc.ppm - o.ppmNormal) > Math.max(50, 0.3 * o.ppmNormal));
-  if (nonNormal) h += `<p class="note">${T('モンテカルロと正規近似の規格外れ率が大きく違う。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れている。モンテカルロの値を優先して判断する。')}</p>`;
+  if (nonNormal) h += `<p class="note">${T('モンテカルロと正規近似の規格外れ率が大きく違います。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れています。モンテカルロの値を優先して判断してください。')}</p>`;
   $('resBox').innerHTML = h;
 }
 
@@ -2260,7 +2265,7 @@ function renderAlloc(){
   let a;
   try { a = allocate(p.mode, data, target); } catch(err) { $('allocBox').innerHTML = `<p class="err">${T('計算できなかった：{0}', esc(err.message))}</p>`; return; }
   lastAlloc = {a, p, target};
-  if (!a.hasSpec) { $('allocBox').innerHTML = `<p class="note">${T('規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。')}</p>`; return; }
+  if (!a.hasSpec) { $('allocBox').innerHTML = `<p class="note">${T('規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算します。')}</p>`; return; }
   const tName = target.type === 'wc' ? T('ワーストケースで規格内') : T('出力のCpk ≥ {0}', fmtT(target.cpk));
   let h = '';
   const st = a.base.map((r, k) => {
@@ -2269,15 +2274,15 @@ function renderAlloc(){
     return (names.length > 1 ? T('{0}：', esc(names[k])) : '') + T('Cpk {0}、ワーストケース{1} 〜 {2}（規格{3} 〜 {4}）', fmtCpk(r.cpk), fmt(r.wcMin), fmt(r.wcMax), isNum(sp.min) ? fmt(sp.min) : '—', isNum(sp.max) ? fmt(sp.max) : '—');
   }).filter(Boolean);
   h += `<p class="alloc-s">${T('現状：{0}', st.join('<br>'))}</p>`;
-  h += `<p class="alloc-s"><b>${a.met ? T('現状で目標（{0}）を満たしている。', tName) : T('現状では目標（{0}）を満たしていない。', tName)}</b></p>`;
+  h += `<p class="alloc-s"><b>${a.met ? T('現状で目標（{0}）を満たしています。', tName) : T('現状では目標（{0}）を満たしていません。', tName)}</b></p>`;
   const u = a.uniform;
-  if (!a.vars.length) h += `<p class="alloc-s">${T('調整できる項目がない（実測分布と組付けの遊びは対象外）。')}</p>`;
-  else if (u.k === null) h += `<p class="alloc-s"><b>${T('案A')}</b>${T('：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。')}</p>`;
+  if (!a.vars.length) h += `<p class="alloc-s">${T('調整できる項目がありません（実測分布と組付けの遊びは対象外）。')}</p>`;
+  else if (u.k === null) h += `<p class="alloc-s"><b>${T('案A')}</b>${T('：調整できる項目の公差をすべて0にしても届きません。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因です。')}</p>`;
   else {
     const pct = Math.round((u.k - 1) * 100);
-    const msg = u.cap ? T('全項目の公差を10倍以上に広げても成立する。')
-      : u.k >= 1 ? T('全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立する。', u.k.toFixed(3), (pct >= 0 ? '+' : '') + pct)
-      : T('全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立する。', u.k.toFixed(3), pct);
+    const msg = u.cap ? T('全項目の公差を10倍以上に広げても成立します。')
+      : u.k >= 1 ? T('全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立します。', u.k.toFixed(3), (pct >= 0 ? '+' : '') + pct)
+      : T('全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立します。', u.k.toFixed(3), pct);
     h += `<p class="alloc-s"><b>${T('案A　全項目を同じ倍率で変える')}</b>${T('：')}${msg}${u.cap ? '' : ` <button class="sm" data-apply="u">${T('この案を反映')}</button>`}</p>`;
     if (!u.cap) {
       const chg = a.vars.map(v => T('{0}：{1} → {2}', esc(allocLabel(p, v)), allocTol(p, v), allocTol(p, v, u.k))).join('<br>');
@@ -2299,13 +2304,13 @@ function renderAlloc(){
   if (target.type === 'cpk') a.center.forEach((c, k) => {
     if (c === null) return;
     const sp = p.spec[k], half = (sp.max - sp.min) / 2;
-    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? T('{0}：', esc(names[k])) : ''}${T('平均が規格の中心から{0}ずれている。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなる。', fmt(-c), (c > 0 ? '+' : '') + fmt(c))}</p>`;
+    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? T('{0}：', esc(names[k])) : ''}${T('平均が規格の中心から{0}ずれています。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなります。', fmt(-c), (c > 0 ? '+' : '') + fmt(c))}</p>`;
   });
   if (p.mode === '1d') {
     const ex = p.items.filter(it => it.dist === 'meas' || it.type === 'float').map(it => esc(it.name));
     if (ex.length) h += `<p class="note">${T('対象外（固定として計算）：{0}', ex.join(T('、')))}</p>`;
   }
-  h += `<p class="note">${T('逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。')}</p>`;
+  h += `<p class="note">${T('逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていません。公差域の中心は変えません。反映すると公差は0.001単位に切り捨てます。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えません。')}</p>`;
   $('allocBox').innerHTML = h;
 }
 $('allocBox').addEventListener('click', e => {
@@ -2324,7 +2329,7 @@ $('allocBox').addEventListener('click', e => {
     }
   }
   commit(); save(); renderInputs(); calc();
-  notice(T('逆算の結果を公差に反映した。「元に戻す」で戻せる。'));
+  notice(T('逆算の結果を公差に反映しました。「元に戻す」で戻せます。'));
 });
 
 const caseCache = new Map();
@@ -2352,9 +2357,9 @@ function renderCases(){
     let rr;
     if (c.cur) rr = last ? {p: last.p, res: last.res, pending: last.pending} : null;
     else rr = caseResult(c.mode, c.data);
-    const ops = c.cur ? '' : `<button class="sm" data-cload="${c.i}">${T('呼び出す')}</button> <button class="sm" data-cdel="${c.i}">${T('削除')}</button>`;
+    const ops = c.cur ? '' : `<div class="ops"><button class="sm" data-cload="${c.i}">${T('呼び出す')}</button><button class="sm" data-cdel="${c.i}">${T('削除')}</button></div>`;
     const title = `${esc(c.name)}<br><span class="sub" style="color:var(--ink2);font-size:11px">${c.mode === '1d' ? T('1次元') : T('2次元')}</span>`;
-    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">${T('計算できる項目がない')}</td><td>${ops}</td></tr>`; continue; }
+    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">${T('計算できる項目がありません')}</td><td>${ops}</td></tr>`; continue; }
     const outs = rr.res.outs, nm = outNames(c.mode, c.mode === '2d' ? c.data : state.d2);
     outs.forEach((o, k) => {
       const mc = rr.pending ? '…' : o.mc ? ppmText(o.mc.ppm) : '—';
@@ -2365,7 +2370,7 @@ function renderCases(){
     });
   }
   h += '</tbody></table></div>';
-  if (!cases.length) h += `<p class="note">${T('対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。')}</p>`;
+  if (!cases.length) h += `<p class="note">${T('対策前・対策後のように入力を保存しておくと、ここに並べて比べられます。ケースはこの端末のブラウザに保存されます（元に戻すの対象外）。')}</p>`;
   $('casesBox').innerHTML = h;
 }
 $('caseSave').onclick = () => {
@@ -2379,10 +2384,10 @@ $('casesBox').addEventListener('click', e => {
     const c = cases[+ld.dataset.cload];
     state.mode = c.mode; state[c.mode === '1d' ? 'd1' : 'd2'] = clone(c.data); sel = null;
     commit(); save(); renderInputs(); calc();
-    notice(T('「{0}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。', c.name));
+    notice(T('「{0}」を呼び出しました。呼び出す前の入力には「元に戻す」で戻れます。', c.name));
   } else if (dl) {
     const c = cases[+dl.dataset.cdel];
-    if (confirm(T('ケース「{0}」を削除しますか？（元に戻せない）', c.name))) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
+    if (confirm(T('ケース「{0}」を削除しますか？（元に戻せません）', c.name))) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
   }
 });
 
@@ -2409,8 +2414,8 @@ async function loadFromHash(){
     if (commitTimer) commit();
     state = s.state; sel = null;
     commit(); save(); renderInputs(); calc();
-    notice(T('共有URLの内容を読み込んだ。読み込む前の入力には「元に戻す」で戻れる。') + (s.dropped ? T('（読めない項目{0}件を外した）', s.dropped) : ''));
-  } catch(e) { notice(T('共有URLを読み込めなかった（URLが途中で切れている可能性がある）。')); }
+    notice(T('共有URLの内容を読み込みました。読み込む前の入力には「元に戻す」で戻れます。') + (s.dropped ? T('（読めない項目{0}件を外しました）', s.dropped) : ''));
+  } catch(e) { notice(T('共有URLを読み込めませんでした（URLが途中で切れている可能性があります）。')); }
   history.replaceState(null, '', location.pathname + location.search);
 }
 $('share').onclick = async () => {
@@ -2419,8 +2424,8 @@ $('share').onclick = async () => {
   $('sharePanel').hidden = false; $('shareUrl').select();
 };
 $('shareCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = T('コピーした'); }
-  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = T('コピーした'); } catch(_) { $('shareCopy').textContent = T('手動でコピー'); } }
+  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = T('コピーしました'); }
+  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = T('コピーしました'); } catch(_) { $('shareCopy').textContent = T('手動でコピー'); } }
   setTimeout(() => $('shareCopy').textContent = T('コピー'), 2000);
 };
 $('shareClose').onclick = () => { $('sharePanel').hidden = true; };
@@ -2443,7 +2448,7 @@ function distText(o){
 }
 function buildReport(){
   if (state.mode === 'hole') { $('report').innerHTML = `<p>${T('「穴とボルト」のタブはレポート印刷に対応していません。ほかのタブで印刷してください。')}</p>`; return; }
-  if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がない。')}</p>`; return; }
+  if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がありません。')}</p>`; return; }
   const p = last.p, names = outNames(), o0 = last.res.outs;
   let h = `<h1>${T('公差積み上げ計算 レポート')}</h1><p>${T('作成：{0}　計算の種類：{1}　モンテカルロ：{2}', nowText(), p.mode === '1d' ? T('1次元') : T('2次元ベクトルループ'), state.n ? T('{0}回（乱数の種1）', numL(state.n)) : T('行わない'))}</p>`;
   h += `<h2>${T('入力')}</h2><table class="tb"><thead><tr>`;
@@ -2492,8 +2497,8 @@ $('file').onchange = async e => {
     let added = 0;
     if (Array.isArray(d.cases)) { const cs = d.cases.map(sanCase).filter(Boolean); cases.push(...cs); added = cs.length; saveCases(); }
     commit(); save(); renderInputs(); calc();
-    notice(T('ファイルを読み込んだ。') + (added ? T('ケース{0}件を一覧に追加した。', added) : '') + (s.dropped ? T('読めない項目{0}件を外した。', s.dropped) : '') + T('読み込む前の入力には「元に戻す」で戻れる。'));
-  } catch(_) { notice(T('読み込めない形式のファイルだった。')); }
+    notice(T('ファイルを読み込みました。') + (added ? T('ケース{0}件を一覧に追加しました。', added) : '') + (s.dropped ? T('読めない項目{0}件を外しました。', s.dropped) : '') + T('読み込む前の入力には「元に戻す」で戻れます。'));
+  } catch(_) { notice(T('読み込めない形式のファイルでした。')); }
   e.target.value = '';
 };
 
@@ -2684,7 +2689,7 @@ function render3D(G){
   const k = Math.min(W / 2 / Rxy, H / 2 / R), cx = W / 2, cy = H / 2;
   const S = p => { const q = proj([p[0], p[1], p[2] - zc]); return [cx + q[0] * k, cy + q[1] * k]; };
   const pts = a => a.map(S).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L');
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': T('立体図（矢印キーで回せる）')});
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': T('立体図（矢印キーで回せます）')});
   const ng = !G.fit.ok;
   const cyl = (c, r, z0, z1, fill, stroke, op = 1) => {
     const hp = hull(ring(c, r, z0).concat(ring(c, r, z1)).map(S));
@@ -2792,11 +2797,11 @@ try {
 } catch(err) {
   state = freshState(); sel = null; save();
   renderInputs(); calc();
-  notice(T('保存データを読み込めなかったため、初期状態に戻した。'));
+  notice(T('保存データを読み込めなかったため、初期状態に戻しました。'));
 }
 hist = [snap()]; hpos = 0; updUndo();
-if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻した。'));
-else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外した。', L0.dropped));
+if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻しました。'));
+else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外しました。', L0.dropped));
 loadFromHash();
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (state.mode === 'hole') renderHoleFigs(); else if (last) { renderFigs(); } }, 150); });
 
@@ -2812,7 +2817,7 @@ let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(
         const w = reg.installing;
         if (!w) return;
         w.addEventListener('statechange', () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) notice(I18N.t('新しい版を取り込んだ。開き直すと反映される。'));
+          if (w.state === 'installed' && navigator.serviceWorker.controller) notice(I18N.t('新しい版を取り込みました。開き直すと反映されます。'));
         });
       });
     }).catch(() => { });

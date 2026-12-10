@@ -231,8 +231,8 @@ function renderSpec(){
   const names = outNames();
   $('specBox').innerHTML = specArr().map((sp, o) =>
     `<div class="spec-o">${names.length > 1 ? `<div>${esc(names[o])}</div>` : ''}
-     <div class="grid2"><div><label>${T('下限')}</label><input type="number" step="any" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
-     <div><label>${T('上限')}</label><input type="number" step="any" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
+     <div class="grid2"><div><label for="spec${o}min">${T('下限')}</label><input type="number" step="any" id="spec${o}min" data-o="${o}" data-s="min" value="${sp.min ?? ''}"></div>
+     <div><label for="spec${o}max">${T('上限')}</label><input type="number" step="any" id="spec${o}max" data-o="${o}" data-s="max" value="${sp.max ?? ''}"></div></div></div>`).join('');
 }
 function syncSettings(){
   $('mcn').value = String(state.n);
@@ -296,8 +296,8 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => addItem(b
 $('addVec').onclick = () => { state.d2.vecs.push({name:'', ln:10, lup:0.05, llo:-0.05, an:0, aup:0.1, alo:-0.1, rel:true, dist:'normal'}); commit(); save(); renderInputs(); calc(); };
 $('sample1').onclick = () => { state.d1 = clone(SAMPLE1); sel = null; commit(); save(); renderInputs(); calc(); };
 $('sample2').onclick = () => { state.d2 = clone(SAMPLE2); commit(); save(); renderInputs(); calc(); };
-$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice(T('寄与項目をすべて消した。「元に戻す」で戻せる。')); };
-$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice(T('ベクトルをすべて消した。「元に戻す」で戻せる。')); };
+$('clear1').onclick = () => { state.d1 = {items:[], spec:[{min:null, max:null}]}; sel = null; commit(); save(); renderInputs(); calc(); notice(T('寄与項目をすべて消しました。「元に戻す」で戻せます。')); };
+$('clear2').onclick = () => { state.d2.vecs = []; commit(); save(); renderInputs(); calc(); notice(T('ベクトルをすべて消しました。「元に戻す」で戻せます。')); };
 $('specBox').addEventListener('input', e => {
   const el = e.target; specArr()[+el.dataset.o][el.dataset.s] = el.value === '' ? null : Number(el.value); save(); commitLater(); calc();
 });
@@ -444,7 +444,7 @@ function calc(){
     const data = state.mode === '1d' ? state.d1 : state.d2;
     if (state.mode === '1d') markRows($('items'), state.d1.items, checkItem); else markRows($('vecs'), state.d2.vecs, checkVec);
     const p = prepare(state.mode, data);
-    $('rowErr').textContent = p.errs.length ? T('{0}行目は入力に不備があるため計算から外している', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y))) : '';
+    $('rowErr').textContent = p.errs.length ? T('{0}行目は入力に不備があるため計算から外しています', p.errs.map(i => i + 1).reduce((x, y) => T('{0}・{1}', x, y))) : '';
     const names = outNames();
     $('dfigT0').textContent = T('{0}の分布と規格', names[0]);
     $('dfigT1').textContent = T('{0}の分布と規格', names[1] || '');
@@ -519,13 +519,13 @@ function renderResults(){
   h += rows.map(([k, f, cls]) => `<tr${cls ? ` class="${cls}"` : ''}><td class="k">${k}</td>${col(f)}</tr>`).join('');
   h += '</tbody></table>';
   outs.forEach((o, i) => {
-    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + T('　') : ''}${VERDICT[o.verdict]}${pend ? `<span class="pending">${T('（モンテカルロの結果で変わることがある）')}</span>` : ''}</div>`;
+    if (o.verdict) h += `<div class="verdict ${o.verdict}">${outs.length > 1 ? esc(names[i]) + T('　') : ''}${VERDICT[o.verdict]}${pend ? `<span class="pending">${T('（モンテカルロの結果で変わることがあります）')}</span>` : ''}</div>`;
   });
   const src = last.p.mode === '1d' ? last.p.items : last.p.vecs;
   const ws = (outs[0].warns || []).map((w, k) => w ? T('{0}：{1}', esc(src[k].name), w === 'meas' ? T('実測の平均±3σが公差域からはみ出す') : T('Cpkが1未満')) : null).filter(Boolean);
-  if (ws.length) h += `<div class="warnbox">${T('公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていない。')}<br>${ws.join('<br>')}</div>`;
+  if (ws.length) h += `<div class="warnbox">${T('公差外れの部品が見込まれるため、ワーストケースでの合格判定はしていません。')}<br>${ws.join('<br>')}</div>`;
   const nonNormal = !pend && outs.some(o => o.mc && o.ppmNormal !== null && o.mc.ppm !== null && Math.abs(o.mc.ppm - o.ppmNormal) > Math.max(50, 0.3 * o.ppmNormal));
-  if (nonNormal) h += `<p class="note">${T('モンテカルロと正規近似の規格外れ率が大きく違う。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れている。モンテカルロの値を優先して判断する。')}</p>`;
+  if (nonNormal) h += `<p class="note">${T('モンテカルロと正規近似の規格外れ率が大きく違います。一様分布や組付けの遊び、2次元の非線形の影響で、出力が正規分布から外れています。モンテカルロの値を優先して判断してください。')}</p>`;
   $('resBox').innerHTML = h;
 }
 
@@ -1025,7 +1025,7 @@ function renderAlloc(){
   let a;
   try { a = allocate(p.mode, data, target); } catch(err) { $('allocBox').innerHTML = `<p class="err">${T('計算できなかった：{0}', esc(err.message))}</p>`; return; }
   lastAlloc = {a, p, target};
-  if (!a.hasSpec) { $('allocBox').innerHTML = `<p class="note">${T('規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算する。')}</p>`; return; }
+  if (!a.hasSpec) { $('allocBox').innerHTML = `<p class="note">${T('規格（下限・上限）を入れると、目標を満たすのに必要な公差を計算します。')}</p>`; return; }
   const tName = target.type === 'wc' ? T('ワーストケースで規格内') : T('出力のCpk ≥ {0}', fmtT(target.cpk));
   let h = '';
   const st = a.base.map((r, k) => {
@@ -1034,15 +1034,15 @@ function renderAlloc(){
     return (names.length > 1 ? T('{0}：', esc(names[k])) : '') + T('Cpk {0}、ワーストケース{1} 〜 {2}（規格{3} 〜 {4}）', fmtCpk(r.cpk), fmt(r.wcMin), fmt(r.wcMax), isNum(sp.min) ? fmt(sp.min) : '—', isNum(sp.max) ? fmt(sp.max) : '—');
   }).filter(Boolean);
   h += `<p class="alloc-s">${T('現状：{0}', st.join('<br>'))}</p>`;
-  h += `<p class="alloc-s"><b>${a.met ? T('現状で目標（{0}）を満たしている。', tName) : T('現状では目標（{0}）を満たしていない。', tName)}</b></p>`;
+  h += `<p class="alloc-s"><b>${a.met ? T('現状で目標（{0}）を満たしています。', tName) : T('現状では目標（{0}）を満たしていません。', tName)}</b></p>`;
   const u = a.uniform;
-  if (!a.vars.length) h += `<p class="alloc-s">${T('調整できる項目がない（実測分布と組付けの遊びは対象外）。')}</p>`;
-  else if (u.k === null) h += `<p class="alloc-s"><b>${T('案A')}</b>${T('：調整できる項目の公差をすべて0にしても届かない。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因。')}</p>`;
+  if (!a.vars.length) h += `<p class="alloc-s">${T('調整できる項目がありません（実測分布と組付けの遊びは対象外）。')}</p>`;
+  else if (u.k === null) h += `<p class="alloc-s"><b>${T('案A')}</b>${T('：調整できる項目の公差をすべて0にしても届きません。対象外の項目（実測分布・組付けの遊び）か、平均の位置が原因です。')}</p>`;
   else {
     const pct = Math.round((u.k - 1) * 100);
-    const msg = u.cap ? T('全項目の公差を10倍以上に広げても成立する。')
-      : u.k >= 1 ? T('全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立する。', u.k.toFixed(3), (pct >= 0 ? '+' : '') + pct)
-      : T('全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立する。', u.k.toFixed(3), pct);
+    const msg = u.cap ? T('全項目の公差を10倍以上に広げても成立します。')
+      : u.k >= 1 ? T('全項目の公差を <b>×{0}</b>（{1}%）まで広げても成立します。', u.k.toFixed(3), (pct >= 0 ? '+' : '') + pct)
+      : T('全項目の公差を <b>×{0}</b>（{1}%）に縮めれば成立します。', u.k.toFixed(3), pct);
     h += `<p class="alloc-s"><b>${T('案A　全項目を同じ倍率で変える')}</b>${T('：')}${msg}${u.cap ? '' : ` <button class="sm" data-apply="u">${T('この案を反映')}</button>`}</p>`;
     if (!u.cap) {
       const chg = a.vars.map(v => T('{0}：{1} → {2}', esc(allocLabel(p, v)), allocTol(p, v), allocTol(p, v, u.k))).join('<br>');
@@ -1064,13 +1064,13 @@ function renderAlloc(){
   if (target.type === 'cpk') a.center.forEach((c, k) => {
     if (c === null) return;
     const sp = p.spec[k], half = (sp.max - sp.min) / 2;
-    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? T('{0}：', esc(names[k])) : ''}${T('平均が規格の中心から{0}ずれている。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなる。', fmt(-c), (c > 0 ? '+' : '') + fmt(c))}</p>`;
+    if (Math.abs(c) > half * 0.02) h += `<p class="note">${names.length > 1 ? T('{0}：', esc(names[k])) : ''}${T('平均が規格の中心から{0}ずれています。基準寸法などで{1}寄せると中心に来て、必要な公差は緩くなります。', fmt(-c), (c > 0 ? '+' : '') + fmt(c))}</p>`;
   });
   if (p.mode === '1d') {
     const ex = p.items.filter(it => it.dist === 'meas' || it.type === 'float').map(it => esc(it.name));
     if (ex.length) h += `<p class="note">${T('対象外（固定として計算）：{0}', ex.join(T('、')))}</p>`;
   }
-  h += `<p class="note">${T('逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていない。公差域の中心は変えない。反映すると公差は0.001単位に切り捨てる。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えない。')}</p>`;
+  h += `<p class="note">${T('逆算は正規近似（統計±3σ）とワーストケースで行い、モンテカルロは使っていません。公差域の中心は変えません。反映すると公差は0.001単位に切り捨てます。位置度はφtだけを変え、ボーナス公差のもとのサイズ公差は変えません。')}</p>`;
   $('allocBox').innerHTML = h;
 }
 $('allocBox').addEventListener('click', e => {
@@ -1089,7 +1089,7 @@ $('allocBox').addEventListener('click', e => {
     }
   }
   commit(); save(); renderInputs(); calc();
-  notice(T('逆算の結果を公差に反映した。「元に戻す」で戻せる。'));
+  notice(T('逆算の結果を公差に反映しました。「元に戻す」で戻せます。'));
 });
 
 const caseCache = new Map();
@@ -1117,9 +1117,9 @@ function renderCases(){
     let rr;
     if (c.cur) rr = last ? {p: last.p, res: last.res, pending: last.pending} : null;
     else rr = caseResult(c.mode, c.data);
-    const ops = c.cur ? '' : `<button class="sm" data-cload="${c.i}">${T('呼び出す')}</button> <button class="sm" data-cdel="${c.i}">${T('削除')}</button>`;
+    const ops = c.cur ? '' : `<div class="ops"><button class="sm" data-cload="${c.i}">${T('呼び出す')}</button><button class="sm" data-cdel="${c.i}">${T('削除')}</button></div>`;
     const title = `${esc(c.name)}<br><span class="sub" style="color:var(--ink2);font-size:11px">${c.mode === '1d' ? T('1次元') : T('2次元')}</span>`;
-    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">${T('計算できる項目がない')}</td><td>${ops}</td></tr>`; continue; }
+    if (!rr) { h += `<tr${c.cur ? ' class="cur"' : ''}><td class="l">${title}</td><td class="l" colspan="6">${T('計算できる項目がありません')}</td><td>${ops}</td></tr>`; continue; }
     const outs = rr.res.outs, nm = outNames(c.mode, c.mode === '2d' ? c.data : state.d2);
     outs.forEach((o, k) => {
       const mc = rr.pending ? '…' : o.mc ? ppmText(o.mc.ppm) : '—';
@@ -1130,7 +1130,7 @@ function renderCases(){
     });
   }
   h += '</tbody></table></div>';
-  if (!cases.length) h += `<p class="note">${T('対策前・対策後のように入力を保存しておくと、ここに並べて比べられる。ケースはこの端末のブラウザに保存される（元に戻すの対象外）。')}</p>`;
+  if (!cases.length) h += `<p class="note">${T('対策前・対策後のように入力を保存しておくと、ここに並べて比べられます。ケースはこの端末のブラウザに保存されます（元に戻すの対象外）。')}</p>`;
   $('casesBox').innerHTML = h;
 }
 $('caseSave').onclick = () => {
@@ -1144,10 +1144,10 @@ $('casesBox').addEventListener('click', e => {
     const c = cases[+ld.dataset.cload];
     state.mode = c.mode; state[c.mode === '1d' ? 'd1' : 'd2'] = clone(c.data); sel = null;
     commit(); save(); renderInputs(); calc();
-    notice(T('「{0}」を呼び出した。呼び出す前の入力には「元に戻す」で戻れる。', c.name));
+    notice(T('「{0}」を呼び出しました。呼び出す前の入力には「元に戻す」で戻れます。', c.name));
   } else if (dl) {
     const c = cases[+dl.dataset.cdel];
-    if (confirm(T('ケース「{0}」を削除しますか？（元に戻せない）', c.name))) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
+    if (confirm(T('ケース「{0}」を削除しますか？（元に戻せません）', c.name))) { cases.splice(+dl.dataset.cdel, 1); saveCases(); renderCases(); }
   }
 });
 
@@ -1174,8 +1174,8 @@ async function loadFromHash(){
     if (commitTimer) commit();
     state = s.state; sel = null;
     commit(); save(); renderInputs(); calc();
-    notice(T('共有URLの内容を読み込んだ。読み込む前の入力には「元に戻す」で戻れる。') + (s.dropped ? T('（読めない項目{0}件を外した）', s.dropped) : ''));
-  } catch(e) { notice(T('共有URLを読み込めなかった（URLが途中で切れている可能性がある）。')); }
+    notice(T('共有URLの内容を読み込みました。読み込む前の入力には「元に戻す」で戻れます。') + (s.dropped ? T('（読めない項目{0}件を外しました）', s.dropped) : ''));
+  } catch(e) { notice(T('共有URLを読み込めませんでした（URLが途中で切れている可能性があります）。')); }
   history.replaceState(null, '', location.pathname + location.search);
 }
 $('share').onclick = async () => {
@@ -1184,8 +1184,8 @@ $('share').onclick = async () => {
   $('sharePanel').hidden = false; $('shareUrl').select();
 };
 $('shareCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = T('コピーした'); }
-  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = T('コピーした'); } catch(_) { $('shareCopy').textContent = T('手動でコピー'); } }
+  try { await navigator.clipboard.writeText($('shareUrl').value); $('shareCopy').textContent = T('コピーしました'); }
+  catch(e) { $('shareUrl').select(); try { document.execCommand('copy'); $('shareCopy').textContent = T('コピーしました'); } catch(_) { $('shareCopy').textContent = T('手動でコピー'); } }
   setTimeout(() => $('shareCopy').textContent = T('コピー'), 2000);
 };
 $('shareClose').onclick = () => { $('sharePanel').hidden = true; };
@@ -1208,7 +1208,7 @@ function distText(o){
 }
 function buildReport(){
   if (state.mode === 'hole') { $('report').innerHTML = `<p>${T('「穴とボルト」のタブはレポート印刷に対応していません。ほかのタブで印刷してください。')}</p>`; return; }
-  if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がない。')}</p>`; return; }
+  if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がありません。')}</p>`; return; }
   const p = last.p, names = outNames(), o0 = last.res.outs;
   let h = `<h1>${T('公差積み上げ計算 レポート')}</h1><p>${T('作成：{0}　計算の種類：{1}　モンテカルロ：{2}', nowText(), p.mode === '1d' ? T('1次元') : T('2次元ベクトルループ'), state.n ? T('{0}回（乱数の種1）', numL(state.n)) : T('行わない'))}</p>`;
   h += `<h2>${T('入力')}</h2><table class="tb"><thead><tr>`;
@@ -1257,8 +1257,8 @@ $('file').onchange = async e => {
     let added = 0;
     if (Array.isArray(d.cases)) { const cs = d.cases.map(sanCase).filter(Boolean); cases.push(...cs); added = cs.length; saveCases(); }
     commit(); save(); renderInputs(); calc();
-    notice(T('ファイルを読み込んだ。') + (added ? T('ケース{0}件を一覧に追加した。', added) : '') + (s.dropped ? T('読めない項目{0}件を外した。', s.dropped) : '') + T('読み込む前の入力には「元に戻す」で戻れる。'));
-  } catch(_) { notice(T('読み込めない形式のファイルだった。')); }
+    notice(T('ファイルを読み込みました。') + (added ? T('ケース{0}件を一覧に追加しました。', added) : '') + (s.dropped ? T('読めない項目{0}件を外しました。', s.dropped) : '') + T('読み込む前の入力には「元に戻す」で戻れます。'));
+  } catch(_) { notice(T('読み込めない形式のファイルでした。')); }
   e.target.value = '';
 };
 
@@ -1449,7 +1449,7 @@ function render3D(G){
   const k = Math.min(W / 2 / Rxy, H / 2 / R), cx = W / 2, cy = H / 2;
   const S = p => { const q = proj([p[0], p[1], p[2] - zc]); return [cx + q[0] * k, cy + q[1] * k]; };
   const pts = a => a.map(S).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L');
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': T('立体図（矢印キーで回せる）')});
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': T('立体図（矢印キーで回せます）')});
   const ng = !G.fit.ok;
   const cyl = (c, r, z0, z1, fill, stroke, op = 1) => {
     const hp = hull(ring(c, r, z0).concat(ring(c, r, z1)).map(S));
@@ -1557,10 +1557,10 @@ try {
 } catch(err) {
   state = freshState(); sel = null; save();
   renderInputs(); calc();
-  notice(T('保存データを読み込めなかったため、初期状態に戻した。'));
+  notice(T('保存データを読み込めなかったため、初期状態に戻しました。'));
 }
 hist = [snap()]; hpos = 0; updUndo();
-if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻した。'));
-else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外した。', L0.dropped));
+if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻しました。'));
+else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外しました。', L0.dropped));
 loadFromHash();
 let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (state.mode === 'hole') renderHoleFigs(); else if (last) { renderFigs(); } }, 150); });
