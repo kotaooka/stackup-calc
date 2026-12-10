@@ -319,6 +319,31 @@ function holeLimits(d){
   const L = h => ({min: h.nom + h.lo, max: h.nom + h.up});
   return {fixed, a: L(d.a), b: fixed ? null : L(d.b), f: L(d.f)};
 }
+function holeZones(d, s){
+  const L = holeLimits(d);
+  return {za: d.a.t + (d.a.mmc ? s.da - L.a.min : 0), zb: d.b.t + (!L.fixed && d.b.mmc ? s.db - L.b.min : 0)};
+}
+function holeWorstView(d){
+  const L = holeLimits(d);
+  const s = {da: L.a.min, db: L.fixed ? null : L.b.min, f: L.f.max, ay: 0, by: 0};
+  const z = holeZones(d, s);
+  return {...s, ax: z.za / 2, bx: -z.zb / 2};
+}
+function holeFit(d, s){
+  const L = holeLimits(d), z = holeZones(d, s);
+  const dx = s.bx - s.ax, dy = s.by - s.ay, D = Math.hypot(dx, dy);
+  const ra = (s.da - s.f) / 2, rb = L.fixed ? 0 : (s.db - s.f) / 2;
+  const ux = D > 0 ? dx / D : 1, uy = D > 0 ? dy / D : 0;
+  let gap, t;
+  if (L.fixed) { gap = ra - D; t = D; }
+  else {
+    gap = ra + rb - D;
+    t = gap >= 0 ? (Math.max(0, D - rb) + Math.min(D, ra)) / 2 : Math.min(D, Math.max(0, (D + ra - rb) / 2));
+  }
+  const ok = ra >= 0 && rb >= 0 && gap >= -1e-12;
+  return {...z, ra, rb, D, gap, ok, bolt: [s.ax + ux * t, s.ay + uy * t],
+          inA: Math.hypot(s.ax, s.ay) <= z.za / 2 + 1e-9, inB: Math.hypot(s.bx, s.by) <= z.zb / 2 + 1e-9};
+}
 function holeCalc(d){
   const L = holeLimits(d), tb = d.b.t;
   const allow = L.fixed ? L.a.min - L.f.max : L.a.min + L.b.min - 2 * L.f.max;
@@ -327,4 +352,4 @@ function holeCalc(d){
           equal: allow / 2, aMax: allow - tb, bMax: allow - d.a.t};
 }
 
-if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget, holeLimits, holeCalc};
+if (typeof module !== 'undefined') module.exports = {makeRng, gauss, normCdf, scalarStats, itemModel, analyze1D, loop2D, loopPoints, analyze2D, normalPpm, judge, outCpk, partWarn, allocate, scaleData, evalOuts, meetsTarget, holeLimits, holeCalc, holeZones, holeWorstView, holeFit};

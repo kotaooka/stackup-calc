@@ -47,12 +47,27 @@ const HOLES = [
     HOLES.push({name: `乱数 ${k + 1}`, d: {kind: k % 2 ? 'fixed' : 'float', a, b, f}});
   }
 }
+const FITS = [];
+{
+  const r = E.makeRng(21), u = (a, b) => a + (b - a) * r();
+  HOLES.slice(2).forEach(h => {
+    const L = E.holeLimits(h.d);
+    FITS.push({d: h.d, s: E.holeWorstView(h.d), worst: true});
+    for (let k = 0; k < 6; k++) {
+      const s = {da: u(L.a.min, L.a.max), db: L.b ? u(L.b.min, L.b.max) : null, f: u(L.f.min, L.f.max),
+                 ax: u(-.5, .5), ay: u(-.5, .5), bx: u(-.5, .5), by: u(-.5, .5)};
+      FITS.push({d: h.d, s});
+    }
+  });
+  FITS.forEach(x => x.r = E.holeFit(x.d, x.s));
+}
 const out = {
   d1: C1.map(items => ({items, res: strip(E.analyze1D(items, {n: 400000, seed: 3, smin: null, smax: null}))})),
   d2: (() => { const opt = {n: 400000, seed: 3, phi: 30, tx: 1, ty: -2, spec: [{}, {}]}; const r = E.analyze2D(V2, opt);
                return {vecs: V2, opt, outs: r.outs.map(strip), sens: r.sens}; })(),
   judge: J.map(([it, lo, hi, exp]) => ({exp, got: E.analyze1D([it], {n: 200000, seed: 5, smin: lo, smax: hi}).verdict})),
   alloc,
+  fits: FITS,
   holes: HOLES.map(h => ({...h, r: E.holeCalc(h.d)}))
 };
 fs.writeFileSync(__dirname + '/out.json', JSON.stringify(out));

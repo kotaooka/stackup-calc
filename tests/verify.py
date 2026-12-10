@@ -214,5 +214,31 @@ for h in d['holes']:
     check(f"穴とボルト {h['name']} 片方を今の値にしたときの穴Bの上限", r['bMax'], tb + r['margin'], 1e-9)
     check(f"穴とボルト {h['name']} 等分", r['equal'] * 2, ta + tb + r['margin'], 1e-9)
 
+nf = 0
+for k, x in enumerate(d['fits'], 1):
+    dd, st, r = x['d'], x['s'], x['r']
+    fixed = dd['kind'] == 'fixed'
+    a, b = dd['a'], dd['b']
+    sa = lim(a)
+    za = a['t'] + (st['da'] - sa[0] if a['mmc'] else 0)
+    zb = b['t'] + (st['db'] - lim(b)[0] if (not fixed and b['mmc']) else 0)
+    check(f"表示する状態 {k} 穴Aの公差域の直径", r['za'], za, 1e-9)
+    check(f"表示する状態 {k} 穴Bの公差域の直径", r['zb'], zb, 1e-9)
+    ca, cb, ra = (st['ax'], st['ay']), (st['bx'], st['by']), (st['da'] - st['f']) / 2
+    if fixed:
+        g = math.hypot(ca[0] - cb[0], ca[1] - cb[1]) - ra if ra >= 0 else 1
+        bolt_ok = math.hypot(r['bolt'][0] - cb[0], r['bolt'][1] - cb[1]) < 1e-9
+    else:
+        rb = (st['db'] - st['f']) / 2
+        g = best_g(ca, ra, cb, rb) if ra >= 0 and rb >= 0 else 1
+        bolt_ok = (not r['ok']) or (math.hypot(r['bolt'][0] - ca[0], r['bolt'][1] - ca[1]) <= ra + 1e-9 and math.hypot(r['bolt'][0] - cb[0], r['bolt'][1] - cb[1]) <= rb + 1e-9)
+    if x.get('worst'):
+        flag(f"表示する状態 {k}（最悪の状態）穴の中心が公差域の端", abs(math.hypot(*ca) - za / 2) < 1e-9 and abs(math.hypot(*cb) - zb / 2) < 1e-9)
+        flag(f"表示する状態 {k}（最悪の状態）の判定がΣ余裕の符号と一致", r['ok'] == next(h['r']['ok'] for h in d['holes'] if h['d'] == dd))
+    if abs(g) > 1e-4:
+        flag(f"表示する状態 {k}（{dd['kind']}）通る／通らない が総当たりと一致", r['ok'] == (g <= 0)); nf += 1
+    flag(f"表示する状態 {k} 示すボルトの位置が両方の穴のすき間の中", bolt_ok)
+print(f'表示する状態：{len(d["fits"])} 件（うち判定の照合 {nf} 件）')
+
 print('\n不一致：' + ('なし' if not fails else '、'.join(fails)))
 raise SystemExit(1 if fails else 0)
