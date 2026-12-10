@@ -64,6 +64,8 @@ def shoot(b, page='index.html', prefix='', check='寄与項目', cases=('対策�
     p.goto(URL.replace('index.html', page))
     p.wait_for_load_state("networkidle")
     ok = p.evaluate("""async (s) => { await document.fonts.ready;
+        await document.fonts.load("15px 'BIZ UDPGothic'", s);
+        await document.fonts.load("500 15px 'IBM Plex Mono'", "0.05");
         return [document.fonts.check("15px 'BIZ UDPGothic'", s),
                 document.fonts.check("500 15px 'IBM Plex Mono'", "0.05")]; }""", check)
     assert all(ok), f"フォント未読込: {ok}"
