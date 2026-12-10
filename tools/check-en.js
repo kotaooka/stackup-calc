@@ -36,6 +36,7 @@ const D1 = {
   ],
   spec: [{ min: 0.15, max: 0.95 }],
 };
+const H3 = { kind: 'float', a: { nom: 6.6, up: 0.2, lo: 0, t: 0.5, mmc: true, th: 5 }, b: { nom: 6.4, up: 0.15, lo: 0, t: 0.4, mmc: false, th: 8 }, f: { nom: 6, up: 0, lo: -0.1 }, view: { worst: true, mag: 10, sep: true } };
 const ST = (o) => ({ mode: '1d', n: 10000, d1: D1, d2: D2, alloc: { type: 'cpk', cpk: 1.33 }, ...o });
 const CASES = [
   ST({}),
@@ -47,6 +48,11 @@ const CASES = [
   ST({ mode: '2d' }),
   ST({ mode: '2d', n: 0, d2: { ...D2, phi: 30, tx: 1, ty: -2, vecs: D2.vecs.map(v => ({ ...v, dist: 'cpk', cpk: 1.5 })) } }),
   ST({ mode: '2d', d2: { ...D2, names: ['', ''], vecs: [V({ lup: -1 }), V({ an: null }), V()] } }),
+  ST({ mode: 'hole' }),
+  ST({ mode: 'hole', d3: { ...H3, kind: 'fixed', view: { worst: false, mag: 1, sep: false, da: 6.7, f: 5.95, ax: 0.1, ay: -0.05, bx: -0.2, by: 0.1 } } }),
+  ST({ mode: 'hole', d3: { ...H3, a: { ...H3.a, t: 1.2, mmc: false }, view: { worst: true, mag: 5, sep: true } } }),
+  ST({ mode: 'hole', d3: { ...H3, f: { nom: 7, up: 0, lo: -0.1 } } }),
+  ST({ mode: 'hole', d3: { ...H3, a: { ...H3.a, up: -1 } } }),
 ];
 
 async function settle(page) {
@@ -57,7 +63,7 @@ async function settle(page) {
 async function numbers(page) {
   return page.evaluate(() => {
     const nums = id => ((document.getElementById(id).textContent.match(/[-−]?\d[\d,]*(?:\.\d+)?/g)) || []).map(s => s.replace(/,/g, '').replace('−', '-'));
-    return { res: nums('resBox'), contrib: nums('contrib'), alloc: nums('allocBox'), cases: nums('casesBox'), err: nums('rowErr') };
+    return { res: nums('resBox'), contrib: nums('contrib'), alloc: nums('allocBox'), cases: nums('casesBox'), err: nums('rowErr'), hres: [...document.querySelectorAll('#hRes td:last-child')].map(td => (td.textContent.match(/[-−]?\d[\d,]*(?:\.\d+)?/g) || []).join(' ')), hstat: nums('hStat'), hctl: nums('hCtl') };
   });
 }
 
@@ -101,8 +107,8 @@ async function leftovers(page) {
     if (left.length) problems.push(`英語版に日本語が残る（${what}）: ${left.join(' | ')}`);
     const bad = await page.evaluate(() => {
       const out = [];
-      document.querySelectorAll('[style]').forEach(el => {
-        for (const m of el.getAttribute('style').matchAll(/var\((--[\w-]+)\)/g)) if (!getComputedStyle(el).getPropertyValue(m[1]).trim()) out.push(m[1]);
+      document.querySelectorAll('[style],[fill],[stroke]').forEach(el => {
+        for (const a of ['style', 'fill', 'stroke']) for (const m of (el.getAttribute(a) || '').matchAll(/var\((--[\w-]+)\)/g)) if (!getComputedStyle(el).getPropertyValue(m[1]).trim()) out.push(m[1]);
       });
       document.querySelectorAll('[marker-end]').forEach(el => { const id = (el.getAttribute('marker-end').match(/url\(#([^)]+)\)/) || [])[1]; if (id && !document.getElementById(id)) out.push('#' + id); });
       return out;
@@ -166,6 +172,17 @@ async function leftovers(page) {
   await en.waitForTimeout(300); await check(en, '読めないファイル');
   await en.setInputFiles('#file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...CASES[0], d1: { items: [...D1.items, { type: 'zzz' }], spec: [{}] }, cases: saved })) });
   await en.waitForTimeout(300); await check(en, 'ファイルの読み込み');
+  await en.click('#tabh'); await settle(en); await check(en, '穴とボルト');
+  for (const b of ['#sampleH', '#hWorst', '#hView', '#hTop', '#hSep', '#hSep']) { await en.click(b); await check(en, `穴とボルト ${b} の後`); }
+  for (const k of ['fixed', 'float']) { await en.selectOption('#hKind', k); await check(en, `穴とボルト ${k}`); }
+  for (const m of ['1', '5', '10']) { await en.selectOption('#hMag', m); await check(en, `穴とボルト 倍率 ${m}`); }
+  await en.click('[data-h="a.mmc"]'); await check(en, '穴とボルト Ⓜ なし');
+  await en.$eval('#hr-da', e => { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); }); await check(en, '穴とボルト 仕上がり径');
+  await en.fill('[data-h="a.t"]', '3'); await check(en, '穴とボルト 通らない');
+  await en.fill('[data-h="f.nom"]', '9'); await check(en, '穴とボルト ボルトが太い');
+  await en.fill('[data-h="f.nom"]', ''); await check(en, '穴とボルト 空欄');
+  await en.fill('[data-h="b.th"]', '0'); await en.fill('[data-h="f.nom"]', '6'); await check(en, '穴とボルト 板厚 0');
+  await en.evaluate(() => dispatchEvent(new Event('beforeprint'))); await check(en, '穴とボルト 印刷');
   if (undefVars.size) problems.push(`定義されていない色の変数・矢じりを使っている: ${[...undefVars].join(' ')}`);
   const link = await en.evaluate(() => { const a = document.querySelector('a.lang'); return [a.getAttribute('href'), a.textContent, document.querySelector('a.home').getAttribute('href')]; });
   if (link[0] !== '../' || link[1] !== '日本語' || !link[2].endsWith('/qc-workbench/en/')) problems.push('言語のリンクが違う: ' + link);

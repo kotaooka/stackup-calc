@@ -38,6 +38,7 @@ It evaluates a dimension chain by worst case, statistical (RSS), modified RSS, a
 - Calculates worst case, statistical (RSS), modified RSS, and Monte Carlo **at the same time**, and gives a verdict against the specification limits (Pass / Marginal / Fail)
 - Handles profile tolerances, position (with the Ⓜ bonus tolerance), and assembly float as contributors, not only dimensions
 - Supports 2D vector loops (two directions: gap and step)
+- Checks the position tolerance of holes in two parts that a bolt or pin passes through, with a 3D view and a top view (whether it fits in the worst case, and the allowed position tolerance)
 - Shows on one screen which items matter (contribution) and how far tolerances can be tightened or loosened (tolerance allocation)
 
 ### How to use (1D)
@@ -120,6 +121,29 @@ Switch to "2D vector loop" with the tab at the top.
 
 Results, distributions, contribution, allocation, and case comparison work the same way as in 1D (with two outputs).
 
+### How to use (holes and bolt)
+
+Switch to "Holes and bolt (position)" with the tab at the top. It checks whether one bolt or pin still passes through the holes in plates A and B when the holes are offset within their position tolerances.
+
+![Holes and bolt results](docs/screenshots/en-holes.png)
+
+1. Choose the "Fastener type". **Floating**: clearance holes in both plates (bolt and nut). **Fixed**: plate B has a tapped or press-fit hole (plate B locates the bolt)
+2. Enter the nominal size, deviations, position φ and Ⓜ of each hole, and the nominal size and deviations of the bolt. Plate thickness is used only in the figure
+3. "Results" shows the margin in the worst case (holes at their smallest size, the bolt at its largest, and the two hole centers at opposite edges of their tolerance zones) and the allowed position tolerance (total, split equally, and one hole when the other is kept)
+
+![3D view](docs/screenshots/en-holes3d.png)
+
+The 3D view draws the two plates, the holes and the bolt as translucent shapes. Drag or use the arrow keys to rotate. Clear "Separate the plates" to show the plates stacked.
+
+![Top view](docs/screenshots/en-holestop.png)
+
+The top view shows the position tolerance zones (dashed circles), the largest zones with Ⓜ (dotted), and the outlines of the holes and the bolt.
+
+- Drag the A and B points to move the hole centers (they cannot leave the tolerance zones). Use the sliders below to change the actual sizes of the holes and the bolt
+- When a hole is made larger, the Ⓜ bonus enlarges its tolerance zone, but the clearance grows by the same amount, so the worst-case margin does not change. Moving the sliders shows this
+- The offsets are small at true scale, so the magnification (×1, ×5, ×10) enlarges only the offsets and clearances. Whether the bolt fits or interferes looks the same at any magnification
+- `Back to the worst case` returns to the worst arrangement
+
 ### Other functions
 
 | Function | How |
@@ -141,12 +165,20 @@ Results, distributions, contribution, allocation, and case comparison work the s
 | Modified RSS | Conventional RSS multiplied by 1.5 (Bender) |
 | Monte Carlo | Each item is sampled from its distribution, the output is calculated, and the 0.135 % and 99.865 % points give the range |
 
+Calculation in the "Holes and bolt" tab (as diameters; H is the smallest hole size, F the largest bolt size, T the position φ):
+
+| Fastener type | Margin | Idea |
+|---|---|---|
+| Floating | (H<sub>A</sub> + H<sub>B</sub> − 2F) − (T<sub>A</sub> + T<sub>B</sub>) | The sum of the clearances of both holes absorbs both position tolerances. With equal holes, the same as the ASME Y14.5 Appendix B floating fastener formula T = H − F (per plate) |
+| Fixed | (H<sub>A</sub> − F) − (T<sub>A</sub> + T<sub>B</sub>) | Only the clearance of hole A absorbs both position tolerances. The same as the fixed fastener formula T<sub>1</sub> + T<sub>2</sub> = H − F |
+
 ## Notes on use
 
 - The statistical results (RSS, modified RSS, Monte Carlo) assume that **items vary independently**. If some items vary together, such as parts made with the same mold or process, the actual range is wider than the statistical value. In that case, look at the worst case
 - Items with a normal distribution are calculated with the tolerance taken as ±3σ. For an item whose process is worse than that (Cpk below 1), enter the measured mean and σ
 - The "Pass" verdict assumes that all parts are within tolerance. If an item has a Cpk below 1, or a measured mean ±3σ beyond its tolerance zone, no pass verdict is given on the worst case and the item is shown on screen
 - The 2D vector loop uses a linear approximation with sensitivities. When angle tolerances are large and the shape changes a lot, the approximation has errors. Compare with the Monte Carlo result
+- "Holes and bolt" gives the worst case assuming the hole and bolt axes are perpendicular to the plates. Axis tilt (perpendicularity), the projected tolerance zone Ⓟ and thread play are not included. With a thick plate B in a fixed fastener, or a large perpendicularity of the tapped hole, the bolt is harder to fit in practice
 
 ## Verification
 
@@ -165,6 +197,13 @@ GitHub Actions runs two kinds of tests on every push.
 - The Monte Carlo out-of-spec rate (400000 runs) passes if its difference from the exact answer is within 5 times the standard error of the binomial distribution. The random seed is fixed, so the results are the same every time
 - The out-of-spec rate from the normal approximation is compared within ±0.3 ppm, allowing for the approximation of the cumulative distribution function in the engine (error 1.5×10⁻⁷ or less)
 - The tests are confirmed to catch errors: widening the triangular sampling by 2 % makes them fail
+
+For the "Holes and bolt" tab, `tests/verify.py` checks three things.
+
+- **Published examples**: floating (H = 0.28, F = 0.25 → position 0.03 per plate) and fixed (H = 0.28, F = 0.255 → total 0.025). The source is the examples in a public GD&T study guide (OpenExamPrep, ASME GDTP study guide)
+- **Exhaustive geometry**: for 16 random examples (floating and fixed), the hole and bolt sizes are set to their smallest and largest, the two hole centers are placed in 8 directions each on the circle of their tolerance zones, and a search in the plane checks whether there is a position where the bolt fits. All arrangements fit only when the engine's margin is 0 or more, and moving the position tolerance of hole A by ±0.002 from "current value + margin" switches between fit and no fit. This also covers the effect of Ⓜ
+- **State shown in the figures**: for 112 states, the fit verdict agrees with the same search, and the bolt drawn in the figures lies within the clearance of both holes
+- The tests are confirmed to catch errors: adding 0.01 to the floating formula makes 11 checks fail
 
 The English page (`docs/en/`) is checked by `tests/i18n.py` (every text has a translation and no Japanese is left) and by `tools/check-en.js`, which enters the same inputs in the Japanese and English pages and confirms the numbers match.
 

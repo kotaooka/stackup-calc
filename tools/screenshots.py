@@ -90,6 +90,11 @@ def shoot(b, page='index.html', prefix='', check='寄与項目', cases=('対策�
 
     p.click("#tab2d")
     shot(p, "#sec-vfig", f"{prefix}vecfig.png")
+
+    p.click("#tabh")
+    shot(p, "#sec-hres", f"{prefix}holes.png")
+    shot(p, "#sec-h3d", f"{prefix}holes3d.png")
+    shot(p, "#sec-htop", f"{prefix}holestop.png")
     c.close()
 
 

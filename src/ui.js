@@ -36,6 +36,13 @@ const SAMPLE2 = {
   phi: 0, tx: 0, ty: 0, names: [T('すき間'), T('段差')],
   spec: [{min:0.2, max:0.8}, {min:-0.3, max:0.7}]
 };
+const SAMPLE3 = {
+  kind: 'float',
+  a: {nom:6.6, up:0.2, lo:0, t:0.5, mmc:true, th:5},
+  b: {nom:6.6, up:0.2, lo:0, t:0.5, mmc:true, th:5},
+  f: {nom:6, up:0, lo:-0.1},
+  view: {worst:true, mag:10, sep:true}
+};
 const DEF = {
   dim:   {nom:10, up:0.1, lo:-0.1, dist:'normal'},
   prof:  {t:0.1, dist:'normal'},
@@ -74,8 +81,18 @@ function sanVec(o){
   return v;
 }
 const sanSpec = (a, n) => Array.from({length: n}, (_, i) => { const s = (Array.isArray(a) && a[i]) || {}; return {min: N(s.min), max: N(s.max)}; });
+function sanHole(o){
+  const g = (src, keys, def) => Object.fromEntries(keys.map(k => [k, src && typeof src === 'object' && k in src ? N(src[k]) : def[k]]));
+  const h = {kind: o.kind === 'fixed' ? 'fixed' : 'float'};
+  for (const k of ['a', 'b']) h[k] = {...g(o[k], ['nom','up','lo','t','th'], SAMPLE3[k]), mmc: !!(o[k] && o[k].mmc)};
+  h.f = g(o.f, ['nom','up','lo'], SAMPLE3.f);
+  const v = o.view && typeof o.view === 'object' ? o.view : {};
+  h.view = {worst: v.worst !== false, mag: [1, 5, 10].includes(v.mag) ? v.mag : 10, sep: v.sep !== false};
+  if (!h.view.worst) for (const k of ['da','db','f','ax','ay','bx','by']) h.view[k] = N(v[k]);
+  return h;
+}
 function freshState(){
-  return {mode:'1d', n:100000, d1: clone(SAMPLE1), d2: clone(SAMPLE2), alloc: {type:'cpk', cpk:1.33}};
+  return {mode:'1d', n:100000, d1: clone(SAMPLE1), d2: clone(SAMPLE2), d3: clone(SAMPLE3), alloc: {type:'cpk', cpk:1.33}};
 }
 const fromV1 = d => ({mode:'1d', d1: {items: (d.rows || []).map(r => ({type:'dim', name:r.name, nom:r.nom, up:r.up, lo:r.lo, coef:r.dir, dist:'normal'})), spec:[{min:d.smin, max:d.smax}]}});
 function sanitize(d){
@@ -83,7 +100,8 @@ function sanitize(d){
   if (!d || typeof d !== 'object') return {state: f, dropped: 0};
   if (Array.isArray(d.rows)) d = fromV1(d);
   let dropped = 0;
-  const st = {mode: d.mode === '2d' ? '2d' : '1d', n: MC_N.includes(d.n) ? d.n : 100000, d1: f.d1, d2: f.d2, alloc: f.alloc};
+  const st = {mode: ['2d', 'hole'].includes(d.mode) ? d.mode : '1d', n: MC_N.includes(d.n) ? d.n : 100000, d1: f.d1, d2: f.d2, d3: f.d3, alloc: f.alloc};
+  if (d.d3 && typeof d.d3 === 'object') st.d3 = sanHole(d.d3);
   if (d.d1 && typeof d.d1 === 'object') {
     const its = (Array.isArray(d.d1.items) ? d.d1.items : []).map(sanItem);
     dropped += its.filter(x => !x).length;
@@ -122,7 +140,7 @@ function loadCases(){ try { const a = JSON.parse(localStorage.getItem(KEY_CASES)
 function saveCases(){ try { localStorage.setItem(KEY_CASES, JSON.stringify(cases)); } catch(e) {} }
 let cases = loadCases();
 
-const snap = () => JSON.stringify({mode: state.mode, n: state.n, d1: state.d1, d2: state.d2, alloc: state.alloc});
+const snap = () => JSON.stringify({mode: state.mode, n: state.n, d1: state.d1, d2: state.d2, d3: state.d3, alloc: state.alloc});
 let hist = [], hpos = -1, commitTimer = null;
 function updUndo(){ $('undo').disabled = hpos <= 0 && !commitTimer; $('redo').disabled = hpos >= hist.length - 1; }
 function commit(){
@@ -203,6 +221,7 @@ function renderInputs(){
   if (sel !== null && !(sel < state.d1.items.length)) sel = null;
   $('items').innerHTML = state.d1.items.map(itemHTML).join('');
   $('vecs').innerHTML = state.d2.vecs.map(vecHTML).join('');
+  renderHoleInputs();
   renderSpec();
   syncSettings();
 }
@@ -222,9 +241,10 @@ function syncSettings(){
   set('on0', state.d2.names[0]); set('on1', state.d2.names[1]);
   $('atype').value = state.alloc.type; set('acpk', state.alloc.cpk);
   $('acpkBox').style.visibility = state.alloc.type === 'wc' ? 'hidden' : 'visible';
-  document.body.className = state.mode === '1d' ? 'm1d' : 'm2d';
+  document.body.className = {'1d': 'm1d', '2d': 'm2d', hole: 'mhole'}[state.mode];
   $('tab1d').setAttribute('aria-selected', state.mode === '1d');
   $('tab2d').setAttribute('aria-selected', state.mode === '2d');
+  $('tabh').setAttribute('aria-selected', state.mode === 'hole');
 }
 function syncInputs(){
   const fill = (box, arr) => box.querySelectorAll('.it').forEach(el => {
@@ -286,6 +306,7 @@ $('specBox').addEventListener('input', e => {
 $('mcn').onchange = () => { state.n = Number($('mcn').value); save(); commit(); calc(); };
 $('tab1d').onclick = () => { state.mode = '1d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
 $('tab2d').onclick = () => { state.mode = '2d'; save(); commit(); syncSettings(); renderSpec(); calc(); };
+$('tabh').onclick = () => { state.mode = 'hole'; save(); commit(); syncSettings(); calc(); };
 {
   const THEMES = ['auto', 'light', 'dark'], LABEL = {auto: T('表示：自動'), light: T('表示：ライト'), dark: T('表示：ダーク')};
   const THEME_KEY = 'qc-workbench-theme', OLD_THEME_KEY = 'stackup-calc-theme';
@@ -418,6 +439,7 @@ function runJob(msg, cb){
 
 let last = null, mainId = 0, mcTimer = null;
 function calc(){
+  if (state.mode === 'hole') { renderHole(); return; }
   try {
     const data = state.mode === '1d' ? state.d1 : state.d2;
     if (state.mode === '1d') markRows($('items'), state.d1.items, checkItem); else markRows($('vecs'), state.d2.vecs, checkVec);
@@ -1185,6 +1207,7 @@ function distText(o){
   return s;
 }
 function buildReport(){
+  if (state.mode === 'hole') { $('report').innerHTML = `<p>${T('「穴とボルト」のタブはレポート印刷に対応していません。ほかのタブで印刷してください。')}</p>`; return; }
   if (!last) { $('report').innerHTML = `<p>${T('計算できる入力がない。')}</p>`; return; }
   const p = last.p, names = outNames(), o0 = last.res.outs;
   let h = `<h1>${T('公差積み上げ計算 レポート')}</h1><p>${T('作成：{0}　計算の種類：{1}　モンテカルロ：{2}', nowText(), p.mode === '1d' ? T('1次元') : T('2次元ベクトルループ'), state.n ? T('{0}回（乱数の種1）', numL(state.n)) : T('行わない'))}</p>`;
@@ -1227,7 +1250,7 @@ $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (!d || typeof d !== 'object' || !(Array.isArray(d.rows) || d.d1 || d.d2)) throw 0;
+    if (!d || typeof d !== 'object' || !(Array.isArray(d.rows) || d.d1 || d.d2 || d.d3)) throw 0;
     const s = sanitize(d);
     if (commitTimer) commit();
     state = s.state; sel = null;
@@ -1238,6 +1261,293 @@ $('file').onchange = async e => {
   } catch(_) { notice(T('読み込めない形式のファイルだった。')); }
   e.target.value = '';
 };
+
+const HKEYS = {a: ['nom','up','lo','t','th'], b: ['nom','up','lo','t','th'], f: ['nom','up','lo']};
+const HKEYS_FIX = {a: HKEYS.a, b: ['t','th'], f: HKEYS.f};
+let h3 = {yaw: -32, el: 30}, hdrag = null;
+const hkeys = d => d.kind === 'fixed' ? HKEYS_FIX : HKEYS;
+function checkHole(d){
+  const bad = [];
+  for (const [g, ks] of Object.entries(hkeys(d))) for (const k of ks) if (!isNum(d[g][k])) bad.push(g + '.' + k);
+  if (bad.length) return {bad, msg: T('数値が未入力か、正しくありません。')};
+  for (const g of d.kind === 'fixed' ? ['a', 'f'] : ['a', 'b', 'f']) if (d[g].up < d[g].lo) return {bad: [g + '.up', g + '.lo'], msg: T('上の許容差が下の許容差より小さくなっています。')};
+  for (const g of ['a', 'b']) if (d[g].t < 0) return {bad: [g + '.t'], msg: T('位置度が負になっています。')};
+  for (const g of ['a', 'b']) if (!(d[g].th > 0)) return {bad: [g + '.th'], msg: T('板厚は 0 より大きくしてください。')};
+  for (const g of d.kind === 'fixed' ? ['a', 'f'] : ['a', 'b', 'f']) if (!(d[g].nom + d[g].lo > 0)) return {bad: [g + '.nom', g + '.lo'], msg: T('最小径が 0 以下になっています。')};
+  return null;
+}
+function holeFld(g, k, label, v){
+  return `<label class="fld"><span>${label}</span><input type="number" step="any" inputmode="decimal" data-h="${g}.${k}" value="${v ?? ''}"></label>`;
+}
+function renderHoleInputs(){
+  const d = state.d3, fixed = d.kind === 'fixed';
+  $('hKind').value = d.kind;
+  const hole = (g, name, cls, full) => `<div class="hgrp ${cls}"><h3><i></i>${name}</h3><div class="g">` +
+    (full ? holeFld(g, 'nom', T('穴の基準径'), d[g].nom) + holeFld(g, 'up', T('上の許容差'), d[g].up) + holeFld(g, 'lo', T('下の許容差'), d[g].lo) : '') +
+    holeFld(g, 't', T('位置度φ'), d[g].t) + holeFld(g, 'th', T('板厚'), d[g].th) +
+    (full ? `<label class="chk"><input type="checkbox" data-h="${g}.mmc"${d[g].mmc ? ' checked' : ''}> ${T('Ⓜ（最大実体公差方式）')}</label>` : '') + '</div></div>';
+  $('hInputs').innerHTML = hole('a', T('板A の穴（キリ穴）'), 'ca', true) +
+    hole('b', fixed ? T('板B の穴（ねじ穴・圧入穴）') : T('板B の穴（キリ穴）'), 'cb', !fixed) +
+    `<div class="hgrp cf"><h3><i></i>${T('ボルト・ピン')}</h3><div class="g">` +
+    holeFld('f', 'nom', T('基準径'), d.f.nom) + holeFld('f', 'up', T('上の許容差'), d.f.up) + holeFld('f', 'lo', T('下の許容差'), d.f.lo) +
+    '</div></div><div class="err" id="hErr"></div>';
+  $('hSep').checked = d.view.sep;
+  $('hMag').value = String(d.view.mag);
+}
+function holeView(d){
+  if (d.view.worst) return holeWorstView(d);
+  const L = holeLimits(d), v = d.view, c = (x, lo, hi, def) => isNum(x) ? Math.min(hi, Math.max(lo, x)) : def;
+  const s = {da: c(v.da, L.a.min, L.a.max, L.a.min), db: L.fixed ? null : c(v.db, L.b.min, L.b.max, L.b.min), f: c(v.f, L.f.min, L.f.max, L.f.max)};
+  const z = holeZones(d, s);
+  const cl = (x, y, r) => { x = isNum(x) ? x : 0; y = isNum(y) ? y : 0; const m = Math.hypot(x, y); return m > r && m > 0 ? [x * r / m, y * r / m] : [x, y]; };
+  [s.ax, s.ay] = cl(v.ax, v.ay, z.za / 2);
+  [s.bx, s.by] = cl(v.bx, v.by, z.zb / 2);
+  return s;
+}
+function setHoleView(s){ state.d3.view = {worst: false, mag: state.d3.view.mag, sep: state.d3.view.sep, ...s}; }
+const mm = v => T('{0} mm', fmt(v));
+function renderHole(){
+  const d = state.d3, c = checkHole(d);
+  $('hInputs').querySelectorAll('input[data-h]').forEach(inp => inp.classList.toggle('bad', !!c && c.bad.includes(inp.dataset.h)));
+  if ($('hErr')) $('hErr').textContent = c ? c.msg : '';
+  if (c) { hCtlSig = ''; ['hRes', 'h3d', 'htop', 'hLegend', 'hCtl'].forEach(id => $(id).innerHTML = ''); $('hStat').className = 'hstat'; $('hStat').textContent = T('入力を直すと、結果と図が出ます。'); return; }
+  const r = holeCalc(d), L = r.lim, fixed = L.fixed;
+  const row = (k, v, cls = '') => `<tr class="${cls}"><td class="k">${k}</td><td>${v}</td></tr>`;
+  let h = '<table class="res"><tbody>';
+  h += row(T('穴Aの最小径（MMC）H<sub>A</sub>'), mm(L.a.min));
+  if (!fixed) h += row(T('穴Bの最小径（MMC）H<sub>B</sub>'), mm(L.b.min));
+  h += row(T('ボルトの最大径（MMC）F'), mm(L.f.max));
+  h += row(fixed ? T('位置度に使えるすき間 H<sub>A</sub> − F') : T('位置度に使えるすき間 H<sub>A</sub> + H<sub>B</sub> − 2F'), mm(r.allow));
+  h += row(T('指示した位置度の合計 T<sub>A</sub> + T<sub>B</sub>'), mm(r.sum));
+  h += row(T('余裕（直径）'), `<span class="${r.ok ? 'v-ok' : 'v-ng'}">${mm(r.margin)}</span>`, 'big');
+  h += '</tbody></table>';
+  h += r.ok ? `<div class="verdict ok">${T('○ 最悪の状態でも通ります（余裕 {0}）。', mm(r.margin))}</div>`
+            : `<div class="verdict ng">${T('✕ 通らないことがあります（{0} 足りません）。位置度を詰めるか、穴を大きく・ボルトを細くしてください。', mm(-r.margin))}</div>`;
+  h += `<p class="note">${fixed ? T('最悪の状態：穴Aは最小径、ボルトは最大径で、2 つの穴の中心が公差域の端で逆向きにずれたとき。ボルトは板Bの穴の軸にあるので、板Aの穴のすき間（H<sub>A</sub> − F）で 2 つの位置度を吸収します（ASME Y14.5 の固定ファスナーの式 T<sub>1</sub> + T<sub>2</sub> = H − F と同じ考え方）。')
+                                : T('最悪の状態：穴は最小径、ボルトは最大径で、2 つの穴の中心が公差域の端で逆向きにずれたとき。ボルトは両方の穴のすき間の重なりを通るので、2 つのすき間の和で 2 つの位置度を吸収します（両方の穴が同じ大きさなら、ASME Y14.5 の浮動ファスナーの式 T = H − F を板ごとに使うのと同じ）。')}</p>`;
+  const lim = v => v >= 0 ? T('φ{0} 以下', fmt(v)) : T('成立しない（すき間が足りない）');
+  h += `<h3>${T('許される位置度')}</h3><table class="res"><tbody>`;
+  h += row(T('2 つの合計 T<sub>A</sub> + T<sub>B</sub>'), lim(r.allow));
+  h += row(T('等分したときの各値'), lim(r.equal));
+  h += row(T('穴Bを今の φ{0} にしたときの穴A', fmt(d.b.t)), lim(r.aMax));
+  h += row(T('穴Aを今の φ{0} にしたときの穴B', fmt(d.a.t)), lim(r.bMax));
+  h += '</tbody></table>';
+  const mmcNotes = [];
+  for (const [g, nm] of [['a', T('穴A')], ['b', T('穴B')]]) {
+    if (g === 'b' && fixed) continue;
+    const w = L[g].max - L[g].min;
+    if (d[g].mmc && w > 0) mmcNotes.push(T('{0}が最大径 φ{1} に仕上がると、位置度の公差域は φ{2} に広がります（ボーナス {3}）。すき間も同じ {3} だけ広がるので、最悪の余裕は変わりません。', nm, fmt(L[g].max), fmt(d[g].t + w), fmt(w)));
+    else if (!d[g].mmc && w > 0) mmcNotes.push(T('{0}にⓂ が無いので、穴が大きく仕上がっても公差域は φ{1} のままです（すき間だけが広がります）。', nm, fmt(d[g].t)));
+  }
+  if (mmcNotes.length) h += `<h3>${T('Ⓜ（ボーナス公差）の効き方')}</h3>` + mmcNotes.map(x => `<p class="note">${x}</p>`).join('');
+  $('hRes').innerHTML = h;
+  renderHoleFigs();
+}
+function holeGeo(){
+  const d = state.d3, s = holeView(d), fit = holeFit(d, s), m = d.view.mag, L = holeLimits(d);
+  const rf = s.f / 2;
+  const RA = rf + m * (s.da - s.f) / 2, RB = L.fixed ? rf : rf + m * (s.db - s.f) / 2;
+  const zmax = g => (d[g].t + (d[g].mmc && !(g === 'b' && L.fixed) ? L[g].max - L[g].min : 0)) * m / 2;
+  return {d, s, fit, m, L, rf, RA, RB, A: [s.ax * m, s.ay * m], B: [s.bx * m, s.by * m], bolt: [fit.bolt[0] * m, fit.bolt[1] * m],
+          zA: fit.za * m / 2, zB: fit.zb * m / 2, zAmax: zmax('a'), zBmax: zmax('b')};
+}
+function svgEl(tag, a, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(a)) if (v !== null && v !== undefined) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function renderHoleFigs(){
+  if (state.mode !== 'hole' || checkHole(state.d3)) return;
+  const G = holeGeo();
+  renderTop(G); render3D(G); renderHoleCtl(G);
+}
+function renderTop(G){
+  const W = Math.max(300, Math.min(560, $('htop').clientWidth || 560)), H = W, cx = W / 2, cy = H / 2;
+  const ext = Math.max(G.RA + Math.max(G.zAmax, Math.hypot(...G.A)), G.RB + Math.max(G.zBmax, Math.hypot(...G.B)), G.rf) * 1.12;
+  const k = (W / 2 - 14) / ext, X = x => cx + x * k, Y = y => cy - y * k;
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T('真上から見た図')});
+  svgEl('line', {x1: 8, y1: cy, x2: W - 8, y2: cy, stroke: 'var(--grid)', 'stroke-width': 1}, svg);
+  svgEl('line', {x1: cx, y1: 8, x2: cx, y2: H - 8, stroke: 'var(--grid)', 'stroke-width': 1}, svg);
+  const circ = (c, r, a) => svgEl('circle', {cx: X(c[0]), cy: Y(c[1]), r: Math.max(0, r * k), fill: 'none', ...a}, svg);
+  const ng = !G.fit.ok;
+  circ([0, 0], G.zAmax, {stroke: 'var(--s1)', 'stroke-width': 1, 'stroke-dasharray': '1 3', opacity: G.zAmax > G.zA + 1e-12 ? 1 : 0});
+  circ([0, 0], G.zBmax, {stroke: 'var(--s2)', 'stroke-width': 1, 'stroke-dasharray': '1 3', opacity: G.zBmax > G.zB + 1e-12 ? 1 : 0});
+  circ([0, 0], G.zA, {stroke: 'var(--s1)', 'stroke-width': 1.5, 'stroke-dasharray': '5 3'});
+  circ([0, 0], G.zB, {stroke: 'var(--s2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 3'});
+  circ(G.bolt, G.rf, {fill: ng ? 'var(--ng)' : 'var(--bar2)', 'fill-opacity': ng ? 0.35 : 0.45, stroke: ng ? 'var(--ng)' : 'var(--ink2)', 'stroke-width': ng ? 2 : 1});
+  circ(G.A, G.RA, {stroke: 'var(--s1)', 'stroke-width': 2});
+  circ(G.B, G.RB, {stroke: 'var(--s2)', 'stroke-width': 2, 'stroke-dasharray': G.L.fixed ? '6 3' : null});
+  svgEl('path', {d: `M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12`, stroke: 'var(--ink)', 'stroke-width': 1.5}, svg);
+  for (const [c, col, lab, key] of [[G.B, 'var(--s2)', 'B', 'b'], [G.A, 'var(--s1)', 'A', 'a']]) {
+    const g = svgEl('g', {'data-hd': key, style: 'cursor:move'}, svg);
+    svgEl('circle', {cx: X(c[0]), cy: Y(c[1]), r: 16, fill: 'transparent'}, g);
+    svgEl('circle', {cx: X(c[0]), cy: Y(c[1]), r: 5, fill: col, stroke: 'var(--surface)', 'stroke-width': 1.5}, g);
+    const t = svgEl('text', {x: X(c[0]) + (key === 'a' ? 8 : -8), y: Y(c[1]) - 8, 'font-size': 12, 'font-weight': 700, fill: col, 'text-anchor': key === 'a' ? 'start' : 'end'}, g);
+    t.textContent = lab;
+  }
+  if (G.m !== 1) { const t = svgEl('text', {x: 10, y: 18, 'font-size': 12, fill: 'var(--ink2)'}, svg); t.textContent = T('ずれとすき間を ×{0} で表示', G.m); }
+  const t2 = svgEl('text', {x: 10, y: H - 10, 'font-size': 12, fill: 'var(--ink2)'}, svg); t2.textContent = T('＋ 真位置');
+  $('htop').replaceChildren(svg);
+  FIG.htop = {k, cx, cy, m: G.m};
+  const sw = (a) => `<svg viewBox="0 0 22 12"><line x1="1" y1="6" x2="21" y2="6" ${a}/></svg>`;
+  $('hLegend').innerHTML = [
+    [sw('stroke="var(--s1)" stroke-width="2"'), T('穴A')], [sw('stroke="var(--s2)" stroke-width="2"' + (G.L.fixed ? ' stroke-dasharray="6 3"' : '')), G.L.fixed ? T('穴B（ねじ穴・圧入穴）') : T('穴B')],
+    [sw('stroke="var(--ink2)" stroke-width="6" opacity=".5"'), T('ボルト')], [sw('stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="5 3"'), T('位置度の公差域')],
+    [sw('stroke="var(--ink2)" stroke-width="1" stroke-dasharray="1 3"'), T('Ⓜ で最大まで広がった公差域')]
+  ].map(([i, t]) => `<span>${i}${t}</span>`).join('');
+  const st = $('hStat'), f = G.fit;
+  st.className = 'hstat ' + (f.ok ? 'ok' : 'ng');
+  if (!(f.ra >= 0 && f.rb >= 0)) st.textContent = T('✕ 当たる：ボルトが穴より太い');
+  else st.textContent = f.ok ? T('○ 通る：穴どうしの芯は {0} 離れていて、あと {1} 離れても通ります', mm(f.D), mm(f.gap))
+                            : T('✕ 当たる：穴どうしの芯は {0} 離れていて、{1} 食い込みます', mm(f.D), mm(-f.gap));
+}
+let hCtlSig = '';
+function renderHoleCtl(G){
+  const L = G.L, s = G.s;
+  const ranges = [['da', T('穴Aの仕上がり径'), s.da, L.a], ...(L.fixed ? [] : [['db', T('穴Bの仕上がり径'), s.db, L.b]]), ['f', T('ボルトの仕上がり径'), s.f, L.f]];
+  const sig = JSON.stringify(ranges.map(r => [r[0], r[3]]));
+  if (sig !== hCtlSig) {
+    hCtlSig = sig;
+    $('hCtl').innerHTML = ranges.map(([key, label, v, l]) => `<div><label for="hr-${key}">${label} <span class="v" data-hv="${key}"></span></label><input type="range" id="hr-${key}" data-hr="${key}" min="${l.min}" max="${l.max}" step="${(l.max - l.min) / 200 || 1}"${l.max > l.min ? '' : ' disabled'}></div>`).join('') + (ranges.length % 2 ? '<div></div>' : '') +
+      `<div><label>${T('穴Aのずれ')} <span class="v" data-hv="oa"></span></label></div><div><label>${T('穴Bのずれ')} <span class="v" data-hv="ob"></span></label></div>`;
+  }
+  const put = (k, t) => { const e = $('hCtl').querySelector(`[data-hv="${k}"]`); if (e) e.textContent = t; };
+  for (const [key, , v] of ranges) {
+    put(key, 'φ' + fmt(v));
+    const inp = $('hr-' + key); if (document.activeElement !== inp) inp.value = v;
+  }
+  put('oa', T('{0}（公差域の半径 {1}）', fmt(Math.hypot(s.ax, s.ay)), fmt(G.fit.za / 2)));
+  put('ob', T('{0}（公差域の半径 {1}）', fmt(Math.hypot(s.bx, s.by)), fmt(G.fit.zb / 2)));
+}
+function proj(p){
+  const a = h3.yaw * Math.PI / 180, e = h3.el * Math.PI / 180;
+  const x1 = p[0] * Math.cos(a) - p[1] * Math.sin(a), y1 = p[0] * Math.sin(a) + p[1] * Math.cos(a);
+  return [x1, -(p[2] * Math.cos(e) + y1 * Math.sin(e))];
+}
+function ring(c, r, z, n = 48){ return Array.from({length: n}, (_, i) => { const t = 2 * Math.PI * i / n; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t), z]; }); }
+function hull(pts){
+  const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function render3D(G){
+  const W = Math.max(300, Math.min(640, $('h3d').clientWidth || 640)), H = Math.round(W * 0.72);
+  const d = G.d, fixed = G.L.fixed;
+  const P = Math.max(G.RA, G.RB, G.rf * 1.8) * 2.3;
+  const thA = d.a.th, thB = d.b.th, gap = d.view.sep ? Math.max(P * 0.9, G.rf * 3) : 0;
+  const zB0 = 0, zB1 = thB, zA0 = thB + gap, zA1 = zA0 + thA;
+  const headH = G.rf * 1.3, nutH = G.rf * 1.6, rh = G.rf * 1.75;
+  const zBot = fixed ? thB * 0.25 : zB0 - nutH - G.rf * 0.8, zTop = zA1 + headH;
+  const zc = (zBot + zTop) / 2;
+  const Rxy = Math.SQRT2 * P * 1.04, R = Math.hypot(Rxy, (zTop - zBot) / 2) * 1.02;
+  const k = Math.min(W / 2 / Rxy, H / 2 / R), cx = W / 2, cy = H / 2;
+  const S = p => { const q = proj([p[0], p[1], p[2] - zc]); return [cx + q[0] * k, cy + q[1] * k]; };
+  const pts = a => a.map(S).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L');
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', tabindex: 0, 'aria-label': T('立体図（矢印キーで回せる）')});
+  const ng = !G.fit.ok;
+  const cyl = (c, r, z0, z1, fill, stroke, op = 1) => {
+    const hp = hull(ring(c, r, z0).concat(ring(c, r, z1)).map(S));
+    svgEl('path', {d: 'M' + hp.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L') + 'Z', fill, 'fill-opacity': op, stroke, 'stroke-width': 1}, svg);
+    svgEl('path', {d: 'M' + pts(ring(c, r, z1)) + 'Z', fill: 'none', stroke, 'stroke-width': 1}, svg);
+  };
+  const boltFill = ng ? 'var(--ng)' : 'var(--bar2)', boltStroke = ng ? 'var(--ng)' : 'var(--ink2)';
+  if (!fixed) cyl(G.bolt, rh, zB0 - nutH, zB0, boltFill, boltStroke, 0.35);
+  cyl(G.bolt, G.rf, zBot, zA1, boltFill, boltStroke, 0.9);
+  const plate = (z0, z1, hc, hr, col, zone, zoneMax, label) => {
+    const sq = z => [[-P, -P, z], [P, -P, z], [P, P, z], [-P, P, z]];
+    const top = sq(z1), bot = sq(z0);
+    const faces = [0, 1, 2, 3].map(i => { const j = (i + 1) % 4; return [bot[i], bot[j], top[j], top[i]]; });
+    faces.forEach(f => {
+      const s2 = f.map(S), area = (s2[1][0] - s2[0][0]) * (s2[2][1] - s2[0][1]) - (s2[1][1] - s2[0][1]) * (s2[2][0] - s2[0][0]);
+      if (area < 0) svgEl('path', {d: 'M' + pts(f) + 'Z', fill: 'var(--part)', 'fill-opacity': 0.55, stroke: 'var(--ink2)', 'stroke-width': 0.8}, svg);
+    });
+    const hole = ring(hc, hr, z1, 64).reverse();
+    svgEl('path', {d: 'M' + pts(top) + 'Z M' + pts(hole) + 'Z', fill: 'var(--part)', 'fill-opacity': 0.45, 'fill-rule': 'evenodd', stroke: 'var(--ink2)', 'stroke-width': 0.8}, svg);
+    const bt = ring(hc, hr, z0, 64).map(S), tp = ring(hc, hr, z1, 64).map(S);
+    let iL = 0, iR = 0; tp.forEach((q, i) => { if (q[0] < tp[iL][0]) iL = i; if (q[0] > tp[iR][0]) iR = i; });
+    svgEl('path', {d: 'M' + bt.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L') + 'Z', fill: 'none', stroke: col, 'stroke-width': 1, opacity: 0.6}, svg);
+    for (const i of [iL, iR]) svgEl('line', {x1: tp[i][0], y1: tp[i][1], x2: bt[i][0], y2: bt[i][1], stroke: col, 'stroke-width': 1, opacity: 0.8}, svg);
+    svgEl('path', {d: 'M' + tp.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L') + 'Z', fill: 'none', stroke: col, 'stroke-width': 2}, svg);
+    svgEl('path', {d: 'M' + pts(ring([0, 0], zone, z1, 48)) + 'Z', fill: 'none', stroke: col, 'stroke-width': 1.2, 'stroke-dasharray': '4 3'}, svg);
+    const lp = S([P, -P, z1]); const t = svgEl('text', {x: lp[0] + 6, y: lp[1] + 4, 'font-size': 12, fill: 'var(--ink2)'}, svg); t.textContent = label;
+  };
+  plate(zB0, zB1, G.B, G.RB, 'var(--s2)', G.zB, G.zBmax, fixed ? T('板B（ねじ穴）') : T('板B'));
+  if (gap > 0) cyl(G.bolt, G.rf, zB1, zA0, boltFill, boltStroke, 0.9);
+  plate(zA0, zA1, G.A, G.RA, 'var(--s1)', G.zA, G.zAmax, T('板A'));
+  cyl(G.bolt, rh, zA1, zA1 + headH, boltFill, boltStroke, 0.3);
+  const ax0 = S([0, 0, zBot - G.rf]), ax1 = S([0, 0, zTop + G.rf]);
+  svgEl('line', {x1: ax0[0], y1: ax0[1], x2: ax1[0], y2: ax1[1], stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-dasharray': '8 3 2 3'}, svg);
+  const lb = S([G.bolt[0], G.bolt[1], zA1 + headH]);
+  const tb = svgEl('text', {x: lb[0] + rh * k + 6, y: lb[1], 'font-size': 12, fill: ng ? 'var(--ng)' : 'var(--ink2)', 'font-weight': ng ? 700 : 400}, svg);
+  tb.textContent = ng ? T('ボルト（当たる）') : T('ボルト');
+  if (G.m !== 1) { const t = svgEl('text', {x: 10, y: 18, 'font-size': 12, fill: 'var(--ink2)'}, svg); t.textContent = T('ずれとすき間を ×{0} で表示', G.m); }
+  const t3 = svgEl('text', {x: 10, y: H - 10, 'font-size': 12, fill: 'var(--ink2)'}, svg); t3.textContent = T('一点鎖線：真位置の軸');
+  $('h3d').replaceChildren(svg);
+}
+function holeInput(e){
+  const el = e.target; if (!el.dataset.h) return;
+  const [g, k] = el.dataset.h.split('.');
+  state.d3[g][k] = el.type === 'checkbox' ? el.checked : el.value === '' ? null : Number(el.value);
+  save();
+  if (el.type === 'checkbox') commit(); else commitLater();
+  renderHole();
+}
+$('hInputs').addEventListener('input', e => { if (e.target.type !== 'checkbox') holeInput(e); });
+$('hInputs').addEventListener('change', e => { if (e.target.type === 'checkbox') holeInput(e); });
+$('hKind').onchange = () => { state.d3.kind = $('hKind').value; state.d3.view = {worst: true, mag: state.d3.view.mag, sep: state.d3.view.sep}; save(); commit(); renderHoleInputs(); renderHole(); };
+$('sampleH').onclick = () => { state.d3 = clone(SAMPLE3); save(); commit(); renderHoleInputs(); renderHole(); };
+$('hSep').onchange = () => { state.d3.view.sep = $('hSep').checked; save(); commit(); renderHoleFigs(); };
+$('hMag').onchange = () => { state.d3.view.mag = Number($('hMag').value); save(); commit(); renderHoleFigs(); };
+$('hWorst').onclick = () => { state.d3.view = {worst: true, mag: state.d3.view.mag, sep: state.d3.view.sep}; save(); commit(); renderHoleFigs(); };
+$('hView').onclick = () => { h3 = {yaw: -32, el: 30}; renderHoleFigs(); };
+$('hTop').onclick = () => { h3 = {yaw: 0, el: 89}; renderHoleFigs(); };
+$('hCtl').addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.hr) return;
+  const s = holeView(state.d3); s[el.dataset.hr] = Number(el.value);
+  setHoleView(s); save(); commitLater(); renderHoleFigs();
+});
+$('htop').addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-hd]'); if (!g || !FIG.htop) return;
+  e.preventDefault();
+  hdrag = {key: g.dataset.hd, id: e.pointerId};
+  $('htop').setPointerCapture(e.pointerId);
+});
+$('htop').addEventListener('pointermove', e => {
+  if (!hdrag || e.pointerId !== hdrag.id) return;
+  const svg = $('htop').querySelector('svg'), rc = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  const px = (e.clientX - rc.left) * vb.width / rc.width, py = (e.clientY - rc.top) * vb.height / rc.height;
+  const F = FIG.htop, x = (px - F.cx) / F.k / F.m, y = -(py - F.cy) / F.k / F.m;
+  const s = holeView(state.d3);
+  s[hdrag.key + 'x'] = x; s[hdrag.key + 'y'] = y;
+  setHoleView(s);
+  setHoleView(holeView(state.d3));
+  save(); renderHoleFigs();
+});
+const hEnd = e => { if (hdrag && e.pointerId === hdrag.id) { hdrag = null; commit(); } };
+$('htop').addEventListener('pointerup', hEnd); $('htop').addEventListener('pointercancel', hEnd);
+{
+  let rot = null;
+  $('h3d').addEventListener('pointerdown', e => { rot = {x: e.clientX, y: e.clientY, id: e.pointerId, ...h3}; $('h3d').setPointerCapture(e.pointerId); });
+  $('h3d').addEventListener('pointermove', e => {
+    if (!rot || e.pointerId !== rot.id) return;
+    h3 = {yaw: rot.yaw - (e.clientX - rot.x) * 0.5, el: Math.max(5, Math.min(89, rot.el + (e.clientY - rot.y) * 0.4))};
+    render3D(holeGeo());
+  });
+  const end = e => { if (rot && e.pointerId === rot.id) rot = null; };
+  $('h3d').addEventListener('pointerup', end); $('h3d').addEventListener('pointercancel', end);
+  $('h3d').addEventListener('keydown', e => {
+    const m = {ArrowLeft: [5, 0], ArrowRight: [-5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5]}[e.key];
+    if (!m) return;
+    e.preventDefault();
+    h3 = {yaw: h3.yaw + m[0], el: Math.max(5, Math.min(89, h3.el + m[1]))};
+    render3D(holeGeo());
+    $('h3d').querySelector('svg').focus();
+  });
+}
 
 initWorker();
 try {
@@ -1251,4 +1561,4 @@ hist = [snap()]; hpos = 0; updUndo();
 if (L0.broken) notice(T('保存データが壊れていたため、初期状態に戻した。'));
 else if (L0.dropped) notice(T('保存データのうち読めない項目{0}件を外した。', L0.dropped));
 loadFromHash();
-let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (last) { renderFigs(); } }, 150); });
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (state.mode === 'hole') renderHoleFigs(); else if (last) { renderFigs(); } }, 150); });

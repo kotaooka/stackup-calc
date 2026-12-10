@@ -38,9 +38,10 @@
 </script>
 <style>
 :root{
-  /* 色・字体は qc-workbench の DESIGN.md 1・2 章（--bar2 は図の第 2 系列の灰色、印刷では --s4 を濃くする） */
+  /* 色・字体は qc-workbench の DESIGN.md 1・2 章（--bar2 は図の第 2 系列の灰色、印刷では --s4 を濃くする。--part は立体図の部品の面で、データム自由度ビューアと同じ値） */
   --bg:#eef1f4;--surface:#ffffff;--ink:#15212c;--ink2:#475563;--muted:#74818e;--line:#d5dce3;--grid:#e4e9ee;
   --accent:#1d5c96;--accent-ink:#ffffff;--accent-weak:#e1ebf5;--ok:#17703a;--warn:#8a5300;--ng:#ad2a22;--bar2:#94a3b8;--s4:#8c5bd6;
+  --s1:#2a78d6;--s2:#eb6834;--part:#c3ccd6;
   --f-ui:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,"Consolas",monospace;
 }
@@ -48,12 +49,14 @@
   :root:not([data-theme="light"]){
     --bg:#11161b;--surface:#19212a;--ink:#e6ecf2;--ink2:#a9b5c1;--muted:#7d8996;--line:#2b3641;--grid:#253039;
     --accent:#6ba6df;--accent-ink:#0d1620;--accent-weak:#1c2f43;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar2:#64748b;--s4:#a07ae0;
+    --s1:#3987e5;--s2:#d95926;--part:#5d6a78;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#11161b;--surface:#19212a;--ink:#e6ecf2;--ink2:#a9b5c1;--muted:#7d8996;--line:#2b3641;--grid:#253039;
   --accent:#6ba6df;--accent-ink:#0d1620;--accent-weak:#1c2f43;--ok:#57c483;--warn:#e3a84e;--ng:#f07a70;--bar2:#64748b;--s4:#a07ae0;
+    --s1:#3987e5;--s2:#d95926;--part:#5d6a78;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -67,8 +70,10 @@ main{max-width:1120px;margin:0 auto;padding:16px;display:flex;flex-direction:col
 .intro{order:0}#sec-items,#sec-vecs{order:1}#sec-set2{order:2}#sec-spec{order:3}#sec-res{order:4}
 #sec-bfig,#sec-vfig{order:5}#sec-dfig0{order:6}#sec-dfig1{order:7}#sec-contrib{order:8}#sec-alloc{order:9}
 #sec-cases{order:10}#sec-calc{order:11}#sec-save{order:12}
+#sec-hin{order:1}#sec-hres{order:4}#sec-h3d{order:5}#sec-htop{order:6}
 /* モードによる表示切り替え */
 body.m1d .only-2d,body.m2d .only-1d{display:none!important}
+body.mhole .only-1d,body.mhole .only-2d,body.mhole .no-hole,body.m1d .only-hole,body.m2d .only-hole{display:none!important}
 /* 上部ヘッダー（QC Workbench のツール共通：戻るリンク・名前・テーマ切替・タブ） */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 @media (max-width:599px){header.top{position:static}.card,.it{scroll-margin-top:8px}}
@@ -179,6 +184,32 @@ table.tb button{white-space:nowrap}
 .alloc-s{font-size:13.5px;margin:6px 0}
 .alloc-s b{font-weight:600}
 .casebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px}
+/* 穴とボルト */
+.hgrp{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
+.hgrp h3{font-size:13px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.hgrp h3 i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+.hgrp .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hgrp .chk{grid-column:auto;padding-bottom:4px}
+.hgrp.ca h3 i{color:var(--s1)}.hgrp.cb h3 i{color:var(--s2)}.hgrp.cf h3 i{color:var(--ink2);background:var(--bar2)}
+#hKind{max-width:100%;min-height:44px}
+.hfig svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#h3d svg{cursor:grab}
+#h3d svg:focus-visible,#htop svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:8px;font-size:12.5px}
+.hctl label{display:block;color:var(--ink2)}
+.hctl input[type=range]{width:100%;margin:4px 0 0;min-height:24px}
+.hctl .v{font-family:var(--f-num);color:var(--ink)}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+.hbtns label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.hbtns select{width:auto}
+.hbtns button,.hbtns select,.hbtns label{min-height:44px}
+.hstat{margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.hstat.ok{color:var(--ok);border-color:var(--ok)}.hstat.ng{color:var(--ng);border-color:var(--ng)}
+.hlegend{font-size:12px;color:var(--ink2);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.hlegend span{display:inline-flex;align-items:center;gap:4px}
+.hlegend svg{width:22px;height:12px}
+.hres h3{font-size:13px;margin:12px 0 4px}
+#sec-hres table.res td.k{width:auto}
 /* 印刷用レポート（画面では非表示） */
 #report{display:none}
 .foot{max-width:1120px;margin:0 auto;padding:4px 16px 24px;font-size:.78rem;color:var(--muted)}
@@ -241,6 +272,7 @@ table.tb button{white-space:nowrap}
     <nav class="tabs" role="tablist" aria-label="計算の種類">
       <button role="tab" id="tab1d" type="button" aria-selected="true">1次元（感度係数・幾何公差）</button>
       <button role="tab" id="tab2d" type="button" aria-selected="false">2次元ベクトルループ</button>
+      <button role="tab" id="tabh" type="button" aria-selected="false">穴とボルト（位置度）</button>
     </nav>
   </div>
 </header>
@@ -252,7 +284,7 @@ table.tb button{white-space:nowrap}
       <button id="redo" title="やり直す（Ctrl+Y）" disabled>↷ やり直す</button>
       <span class="sp"></span>
       <button id="share">共有URL</button>
-      <button id="print">レポート印刷</button>
+      <button id="print" class="no-hole">レポート印刷</button>
     </div>
     <div id="notice"><span id="noticeText"></span><button class="sm" id="noticeClose">閉じる</button></div>
     <div id="sharePanel" class="card" hidden>
@@ -311,12 +343,31 @@ table.tb button{white-space:nowrap}
     </div>
   </section>
 
-  <section class="card" id="sec-spec">
+  <section class="card only-hole" id="sec-hin">
+    <h2>穴とボルト</h2>
+    <label class="fld" style="margin-bottom:8px"><span>締結の形</span><select id="hKind">
+      <option value="float">浮動：板A・板Bともキリ穴（ボルトとナット）</option>
+      <option value="fixed">固定：板Bはねじ穴・圧入穴（板Bがボルトの位置を決める）</option>
+    </select></label>
+    <div id="hInputs"></div>
+    <div class="row-actions">
+      <button id="sampleH">例を読み込む</button>
+    </div>
+    <details class="note">
+      <summary>入力の決まり</summary>
+      <p class="note">ボルト・ピン 1 本と、それを通す 2 つの穴を扱います。位置度は、データムで決まる真位置のまわりの円（直径φt）に穴の中心が入ればよいという指示です。2 つの穴は同じ真位置を持つとみなし、穴の中心が公差域の端で逆向きにずれたときが一番通りにくくなります。</p>
+      <p class="note">浮動：両方の穴にすき間があるので、ボルトは 2 つの穴のすき間の重なりのどこかを通れば入ります。固定：ボルトは板Bの穴の軸に固定され、板Aの穴のすき間だけでずれを吸収します。</p>
+      <p class="note">Ⓜ（最大実体公差方式）を付けると、穴が最小径より大きく仕上がった分だけ位置度の公差域が広がります（ボーナス公差）。固定の板Bの穴にはⓂ を付けない扱いにしています。</p>
+      <p class="note">軸の傾き（直角度）・突出公差域Ⓟ・ねじの遊びは扱いません。板厚は図にだけ使います。</p>
+    </details>
+  </section>
+
+  <section class="card no-hole" id="sec-spec">
     <h2>規格（任意）</h2>
     <div id="specBox"></div>
   </section>
 
-  <section class="card" id="sec-calc">
+  <section class="card no-hole" id="sec-calc">
     <h2>計算の設定</h2>
     <div class="grid2">
       <div><label for="mcn">モンテカルロの回数</label>
@@ -337,7 +388,12 @@ table.tb button{white-space:nowrap}
   </div>
 
   <div class="col-r">
-  <section class="card" id="sec-res">
+  <section class="card only-hole hres" id="sec-hres">
+    <h2>結果</h2>
+    <div id="hRes"></div>
+  </section>
+
+  <section class="card no-hole" id="sec-res">
     <h2>結果</h2>
     <div id="resBox"></div>
     <div id="rowErr" class="err"></div>
@@ -363,7 +419,32 @@ table.tb button{white-space:nowrap}
     <div id="vecFig"></div>
   </section>
 
-  <section class="card fig" id="sec-dfig0">
+  <section class="card fig hfig only-hole" id="sec-h3d">
+    <h2>立体図</h2>
+    <p class="hint">ドラッグ（または矢印キー）で回せます。板は半透明で、穴とボルトが透けて見えます。下の「真上から見た図」と同じ状態を描きます。</p>
+    <div id="h3d"></div>
+    <div class="hbtns">
+      <label><input type="checkbox" id="hSep"> 板を離して表示する</label>
+      <button class="sm" id="hView">向きを戻す</button>
+      <button class="sm" id="hTop">真上から見る</button>
+    </div>
+  </section>
+
+  <section class="card fig hfig only-hole" id="sec-htop">
+    <h2>真上から見た図</h2>
+    <p class="hint">○ の中心（A・B）をドラッグすると、穴の中心が動きます。点線の円（位置度の公差域）の外には出ません。下の目盛りで仕上がり径を変えられます。</p>
+    <div id="htop"></div>
+    <div id="hLegend" class="hlegend"></div>
+    <div id="hStat" class="hstat"></div>
+    <div id="hCtl" class="hctl"></div>
+    <div class="hbtns">
+      <label>表示倍率 <select id="hMag"><option value="1">×1（実寸）</option><option value="5">×5</option><option value="10">×10</option></select></label>
+      <button class="sm pri" id="hWorst">最悪の状態に戻す</button>
+    </div>
+    <p class="note">表示倍率は、穴の中心のずれと、穴とボルトのすき間だけを拡大します（ボルトの太さは実寸）。拡大しても、通るか当たるかの見え方は変わりません。</p>
+  </section>
+
+  <section class="card fig no-hole" id="sec-dfig0">
     <h2 id="dfigT0">出力の分布と規格</h2>
     <p class="hint">緑の規格線を左右にドラッグすると、下限・上限が変わる。</p>
     <div id="distFig0" class="dragzone"></div>
@@ -375,7 +456,7 @@ table.tb button{white-space:nowrap}
     <div id="distFig1" class="dragzone"></div>
   </section>
 
-  <section class="card contrib" id="sec-contrib">
+  <section class="card contrib no-hole" id="sec-contrib">
     <h2>寄与率</h2>
     <p class="hint">行を左右にドラッグすると、その項目の公差幅が変わる（公差域の中心は保ったまま）。</p>
     <div class="legend" id="legend"></div>
@@ -383,7 +464,7 @@ table.tb button{white-space:nowrap}
   </section>
   </div>
 
-  <section class="card" id="sec-alloc">
+  <section class="card no-hole" id="sec-alloc">
     <h2>必要な公差の逆算</h2>
     <div class="grid2">
       <div><label for="atype">目標</label>
@@ -393,7 +474,7 @@ table.tb button{white-space:nowrap}
     <div id="allocBox"></div>
   </section>
 
-  <section class="card" id="sec-cases">
+  <section class="card no-hole" id="sec-cases">
     <h2>ケースの比較</h2>
     <div class="casebar"><input type="text" id="caseName" placeholder="ケース名（例：対策前、案A）"><button id="caseSave" class="pri">現在の入力を保存</button></div>
     <div id="casesBox"></div>
