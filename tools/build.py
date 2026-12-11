@@ -117,8 +117,9 @@ def build_en(src):
     html = rep(''.join(parts), '<link rel="manifest" href="../manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">')
 
     mf = json.loads(src['manifest'])
-    for k in ('name', 'short_name', 'description'):
+    for k in ('name', 'description'):
         mf[k] = tr(mf[k])
+    mf['short_name'] = 'Stack-up'
     mf.update({'lang': 'en', 'id': './', 'start_url': './', 'scope': './'})
     mf['icons'] = [{**i, 'src': '../' + i['src']} for i in mf['icons']]
     manifest = json.dumps(mf, ensure_ascii=False, indent=2) + '\n'
